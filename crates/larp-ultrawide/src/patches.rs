@@ -1029,6 +1029,11 @@ fn peek(addr: usize, n: usize) -> Option<Vec<u8>> {
 
 /// VODKA: whether the patcher's writes may still land, for a host that has to size memory from the outcome
 /// ([`settle`]). The patcher claims it before its first write; a host that settles first closes it.
+/// Absolut: settle waits (bounded) for the patcher to write or declare failure instead of closing an
+/// OPEN gate on sight: the host asks at the first settings apply, which can precede the patcher's
+/// memory scan finishing, and an instant close fell the run back to a listed 16:9 size (black bars
+/// on an ultrawide screen) even on supported builds. The patcher fails fast (unsupported version, or
+/// patch bytes that differ) so the wait normally ends in milliseconds.
 pub(crate) struct Gate(std::sync::atomic::AtomicU8);
 
 impl Gate {
@@ -1036,6 +1041,9 @@ impl Gate {
     const WRITING: u8 = 1;
     const IN: u8 = 2;
     const CLOSED: u8 = 3;
+    const FAILED: u8 = 4;
+    /// How long a host may wait for the patcher at [`Gate::settle`] before going on without it.
+    const SETTLE_WAIT_SECS: u64 = 30;
 
     pub(crate) const fn new() -> Self {
         Self(std::sync::atomic::AtomicU8::new(Self::OPEN))
@@ -1059,24 +1067,54 @@ impl Gate {
         self.0.store(Self::IN, std::sync::atomic::Ordering::Release);
     }
 
-    pub(crate) fn closed(&self) -> bool {
-        self.0.load(std::sync::atomic::Ordering::Acquire) == Self::CLOSED
+    /// The patcher declares its outcome failed (unsupported version, or patch bytes that
+    /// differ): a settling host stops waiting. Only meaningful before [`Gate::begin`].
+    pub(crate) fn fail(&self) {
+        use std::sync::atomic::Ordering;
+        let _ = self.0.compare_exchange(Self::OPEN, Self::FAILED, Ordering::AcqRel, Ordering::Acquire);
     }
 
-    /// The host: true when every patch of the list is in (waiting while they are being written); false, and the
-    /// gate closed for good, when none is.
-    pub(crate) fn settle(&self) -> bool {
+    pub(crate) fn closed(&self) -> bool {
         use std::sync::atomic::Ordering;
+        matches!(self.0.load(Ordering::Acquire), Self::CLOSED | Self::FAILED)
+    }
+
+    /// The host: true when every patch of the list is in (waiting, bounded, for the patcher to
+    /// write or fail; waiting while they are being written); false, and the gate closed for
+    /// good, when none is.
+    pub(crate) fn settle(&self) -> bool {
+        self.settle_timeout(std::time::Duration::from_secs(Self::SETTLE_WAIT_SECS))
+    }
+
+    pub(crate) fn settle_timeout(&self, wait: std::time::Duration) -> bool {
+        use std::sync::atomic::Ordering;
+        let start = std::time::Instant::now();
         loop {
-            match self.0.compare_exchange(
-                Self::OPEN,
-                Self::CLOSED,
-                Ordering::AcqRel,
-                Ordering::Acquire,
-            ) {
-                Ok(_) => return false,
-                Err(Self::WRITING) => std::thread::yield_now(),
-                Err(state) => return state == Self::IN,
+            match self.0.load(Ordering::Acquire) {
+                Self::IN => return true,
+                Self::FAILED | Self::CLOSED => return false,
+                Self::WRITING => std::thread::yield_now(),
+                _ => {
+                    if start.elapsed() >= wait {
+                        return match self.0.compare_exchange(
+                            Self::OPEN,
+                            Self::CLOSED,
+                            Ordering::AcqRel,
+                            Ordering::Acquire,
+                        ) {
+                            Ok(_) => {
+                                if wait >= std::time::Duration::from_secs(1) {
+                                    eprintln!("uw: patcher did not settle within {wait:?}; continuing without ultrawide patches");
+                                }
+                                false
+                            }
+                            Err(Self::IN) => true,
+                            Err(Self::FAILED) | Err(Self::CLOSED) => false,
+                            Err(_) => continue,
+                        };
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
             }
         }
     }
@@ -1092,7 +1130,6 @@ pub fn memory_patcher(o: Options) {
     let (mut hud_mem, mut hud_tried): (Option<(usize, usize)>, bool) = (None, false); // (image base, stub page)
     let (mut pages_mem, mut pages_tried): (Option<(usize, usize)>, bool) = (None, false); // (image base, page array)
     let mut seen: Vec<(usize, (u32, u32), bool)> = vec![]; // (base, id, patchable)
-    let mut bad: Vec<usize> = vec![]; // differing offsets
     // 30 min: a fork may prepare thousands of pipelines before it maps the game (VIctory-xmem: 8 min)
     while start.elapsed() < std::time::Duration::from_secs(1800) {
         if GATE.closed() {
@@ -1110,8 +1147,16 @@ pub fn memory_patcher(o: Options) {
                 let ok = match seen.iter().find(|s| s.0 == base && s.1 == id) {
                     Some(&(_, _, ok)) => ok,
                     None => {
-                        let ok = is_game_image(id, &read) && version_ok(&o, id);
+                        let is_game = is_game_image(id, &read);
+                        let ok = is_game && version_ok(&o, id);
                         seen.push((base, id, ok));
+                        if is_game && !ok {
+                            // Unsupported build (version_ok already logged why): fail fast
+                            // so a settling host falls back at once instead of waiting out
+                            // its bound, and the reason is in this run's log, not lost.
+                            GATE.fail();
+                            return;
+                        }
                         ok
                     }
                 };
@@ -1138,7 +1183,15 @@ pub fn memory_patcher(o: Options) {
                     if extra_bad.is_empty() { l.extend(extra) } else { eprintln!("uw: game code differs at {}; HUD scale, menu and page pool patches left out", offsets(&extra_bad)) }
                     l
                 });
-                if let Err(b) = &list && !b.is_empty() { bad = b.clone() }
+                if let Err(b) = &list && !b.is_empty() {
+                    // Readable bytes that differ are this build's verdict, not a transient
+                    // (an empty list is unreadable pages while the image maps, which keeps
+                    // polling): fail fast so a settling host falls back at once instead of
+                    // waiting out its bound, with the reason in this run's log.
+                    eprintln!("uw: game code differs at {}; no ultrawide patches", offsets(b));
+                    GATE.fail();
+                    return;
+                }
                 if let Ok(list) = list {
                     if o.disable_upscaling == DisableUpscaling::Full && list.iter().any(|(at, _, _)| *at == 0x007e_9421 || *at == 0x028e_f69a) {
                         eprintln!("uw: disable_upscaling = full: disabled active FSR_4K/upscaler patch in memory");
@@ -1166,11 +1219,8 @@ pub fn memory_patcher(o: Options) {
         }
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
-    if bad.is_empty() {
-        eprintln!("uw: game image not found in memory; no ultrawide patches");
-    } else {
-        eprintln!("uw: game code differs at {}; no ultrawide patches", offsets(&bad));
-    }
+    GATE.fail();
+    eprintln!("uw: game image not found in memory; no ultrawide patches");
 }
 
 
@@ -1180,12 +1230,12 @@ mod tests {
 
     #[test]
     fn the_gate_answers_what_went_in_and_stops_late_patches() {
-        // Settled before the patcher wrote: no patches, and none later.
+        // Settled before the patcher wrote (no wait allowed): no patches, and none later.
         let g = Gate::new();
-        assert!(!g.settle());
+        assert!(!g.settle_timeout(std::time::Duration::ZERO));
         assert!(g.closed());
         assert!(!g.begin());
-        assert!(!g.settle());
+        assert!(!g.settle_timeout(std::time::Duration::ZERO));
         // Settled after every write: in.
         let g = Gate::new();
         assert!(g.begin());
@@ -1203,6 +1253,28 @@ mod tests {
         assert!(!host.is_finished());
         g.finish();
         assert!(host.join().unwrap());
+    }
+
+    #[test]
+    fn the_gate_waits_for_slow_patches_and_fails_fast() {
+        // Host asks before the patcher writes: waits, then true once in.
+        let g = std::sync::Arc::new(Gate::new());
+        let host = {
+            let g = g.clone();
+            std::thread::spawn(move || g.settle())
+        };
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        assert!(!host.is_finished());
+        assert!(g.begin());
+        g.finish();
+        assert!(host.join().unwrap());
+        // Patcher declares failure: settle answers false at once, not after its bound.
+        let g = Gate::new();
+        let at = std::time::Instant::now();
+        g.fail();
+        assert!(!g.settle());
+        assert!(at.elapsed() < std::time::Duration::from_secs(2));
+        assert!(!g.begin());
     }
 
     #[test]

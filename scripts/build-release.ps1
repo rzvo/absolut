@@ -190,7 +190,7 @@ if ($SkipBuild) {
     } { cargo build --release --locked -p larp --target $targetTriple }
 
     # Only use this fork's origin. A local checkout without a feed stays offline.
-    $updateRepo = $env:WHISKEY_UPDATE_REPO
+    $updateRepo = $env:ABSOLUT_UPDATE_REPO
     if (-not $updateRepo) { $updateRepo = $env:GITHUB_REPOSITORY }
     if (-not $updateRepo -and ((& git -C $repo remote) -contains 'origin')) {
         $origin = & git -C $repo remote get-url origin
@@ -198,8 +198,8 @@ if ($SkipBuild) {
             $updateRepo = $Matches[1]
         }
     }
-    if (-not $updateRepo) { $updateRepo = "nerofrizzy/Whiskey" }
-    Write-Host "Whiskey release feed is $updateRepo"
+    if (-not $updateRepo) { $updateRepo = "rzvo/absolut" }
+    Write-Host "Absolut release feed is $updateRepo"
 
     # 9yyv-launcher.exe: the web UI, then the Tauri program that embeds it.
     Invoke-Build $launcherDir @{} { & $pnpm[0] @pnpmArgs install --frozen-lockfile }
@@ -209,7 +209,7 @@ if ($SkipBuild) {
         CARGO_ENCODED_RUSTFLAGS = $stripHome
         CARGO_PROFILE_RELEASE_DEBUG = '0'
         CARGO_TARGET_DIR = $launcherTargetDir
-        WHISKEY_UPDATE_REPO = $updateRepo
+        ABSOLUT_UPDATE_REPO = $updateRepo
         ABSOLUT_BUILD_ID = $buildId
     } { cargo build --release --locked }
 }

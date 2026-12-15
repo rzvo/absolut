@@ -94,10 +94,11 @@ pub fn start_at(dir: PathBuf, game_dir: Option<PathBuf>, custom: Option<(u32, u3
 
 /// VODKA: whether the patches [`start_at`] asked for are in the game, for
 /// sizing memory from them: true once every patch of its list is written
-/// (waiting while they are being written); otherwise false, and the
-/// patcher then writes none for the rest of the run (no late patch to a
-/// size the host has already gone without). Call once the game image is
-/// loaded, before what depends on the answer.
+/// (waiting, bounded, for the patcher to write or declare failure, and
+/// while they are being written); otherwise false, and the patcher then
+/// writes none for the rest of the run (no late patch to a size the host
+/// has already gone without). Call once the game image is loaded, before
+/// what depends on the answer.
 pub fn settle() -> bool {
     patches::GATE.settle()
 }

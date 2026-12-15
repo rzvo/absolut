@@ -1177,6 +1177,8 @@ const FWUI_MGR_SET_TARGET: usize = 0x02a2_8820;
 const FWUI_MGR_SET_TARGET_PROLOGUE: [u8; 8] = [0x41, 0x57, 0x41, 0x56, 0x41, 0x54, 0x56, 0x57];
 
 static MAP_CAM_AFTER: AtomicUsize = AtomicUsize::new(0);
+static MAP_UPDATE_AFTER: AtomicUsize = AtomicUsize::new(0);
+static LAST_EDGE_PAN_US: AtomicU64 = AtomicU64::new(0);
 static LIVE_MAP_HANDLER: AtomicUsize = AtomicUsize::new(0);
 static LIVE_MAP_CAM: AtomicUsize = AtomicUsize::new(0);
 static LAST_MAP_UPDATE_US: AtomicU64 = AtomicU64::new(0);
@@ -1197,6 +1199,9 @@ static MENUS_ON: AtomicBool = AtomicBool::new(false);
 thread_local! {
     /// Active `get_map_cam` calls from the map's update on this thread: the real return.
     static MAP_CAM_CALLS: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
+    /// Active map updates on this thread whose return was taken for the cursor
+    /// follow: (handler, the real return address).
+    static MAP_UPDATE_CALLS: RefCell<Vec<(u64, u64)>> = const { RefCell::new(Vec::new()) };
 }
 
 use crate::modules::gameinput::menumouse::{self as mm, UiMode};
@@ -1457,6 +1462,13 @@ unsafe extern "C" fn map_update_entered(regs: *mut Regs) {
         if map_handler_bound(base, handler) {
             LIVE_MAP_HANDLER.store(handler as usize, Ordering::Release);
             LAST_MAP_UPDATE_US.store(now_us().max(1), Ordering::Release);
+            // Absolut: take this frame's return too, so the cursor follow lands
+            // after the title's own pad-cursor update (see map_update_returned).
+            let after = MAP_UPDATE_AFTER.load(Ordering::Relaxed);
+            if after != 0 {
+                MAP_UPDATE_CALLS.with(|c| c.borrow_mut().push((handler, (*regs).ret)));
+                (*regs).ret = after as u64;
+            }
             // 9yyv fork: consume drag/wheel here too (see
             // `apply_map_inputs`): this build's pause-map update
             // never calls the get-cam site the return stub needs.
@@ -1478,6 +1490,115 @@ unsafe extern "C" fn map_update_entered(regs: *mut Regs) {
             forget_map();
         }
     }
+}
+
+/// Absolut: the map update's return, taken by `map_update_entered` replacing the
+/// frame's return address. Runs after the title's update body, where its own
+/// pad-cursor update has already recomputed the cursor from the (centered)
+/// sticks: setting the mouse cursor here is the last word before the caller
+/// renders. Setting it at entry (as the drag and wheel are applied) was
+/// overwritten by that body every frame, leaving the ring pinned to the centre
+/// while drag and zoom — camera changes, which persist — still worked.
+unsafe extern "C" fn map_update_returned(_rax: u64, slot: *mut u64) {
+    let Some((handler, ret)) = MAP_UPDATE_CALLS.with(|c| c.borrow_mut().pop()) else {
+        std::process::abort();
+    };
+    // SAFETY: the stub's return-address slot.
+    unsafe { *slot = ret };
+    let base = BASE.load(Ordering::Acquire);
+    if base == 0 || !ptr_ok(handler) {
+        return;
+    }
+    // SAFETY: checked handler; the camera resolved as in map_update_entered.
+    unsafe {
+        let stored = LIVE_MAP_CAM.load(Ordering::Acquire) as u64;
+        let cam = if ptr_ok(stored) && stored & 0x0f == 0 {
+            Some(stored)
+        } else {
+            widget_from_holder(((handler + 0x30) as *const u64).read_unaligned())
+        };
+        if let Some(cam) = cam.filter(|&c| {
+            c & 0x0f == 0
+                && map_cam_visible(c)
+                && ptr_ok(((c + 0x1c0) as *const u64).read_unaligned())
+        }) {
+            apply_map_cursor(base, handler, cam);
+        }
+    }
+}
+
+/// The cursor follow half of [`apply_map_inputs`], at update exit (see
+/// `map_update_returned`).
+fn apply_map_cursor(base: usize, handler: u64, cam: u64) {
+    if ui_mode() != UiMode::Map || !mm::map_cursor_active() || !MAP_HELPERS_OK.load(Ordering::Relaxed) {
+        return;
+    }
+    // Opening: what is queued waits, as at entry.
+    // SAFETY: a live camera (checked by the caller).
+    if unsafe { ((cam + 0x450) as *const u32).read_unaligned() } != 0 {
+        return;
+    }
+    let _ = std::panic::catch_unwind(|| {
+        // SAFETY: handler and camera live on this, the map's, thread; every
+        // function called had its prologue checked at install.
+        unsafe {
+            ensure_map_cursor(base, handler);
+            // Not locked onto a blip or pulled toward one while the mouse points.
+            ((cam + 0x48b) as *mut u8).write(2);
+            let norm = mm::cursor_norm();
+            let set_norm: unsafe extern "C" fn(u64, *const [f32; 2]) =
+                std::mem::transmute(base + MAP_SET_CURSOR_NORM);
+            let set_active: unsafe extern "C" fn(u64, u8) =
+                std::mem::transmute(base + MAP_SET_CURSOR_ACTIVE);
+            set_norm(handler, &norm);
+            set_active(handler, 1);
+            // Edge pan: with the cursor pushed to a map edge (past it the OS
+            // gives no further moves), keep the camera travelling that way,
+            // as the pad cursor does at the edge. Rate by elapsed time so the
+            // speed does not follow the frame rate.
+            let (ex, ey) = (
+                if norm[0] <= 0.01 {
+                    -1
+                } else if norm[0] >= 0.99 {
+                    1
+                } else {
+                    0
+                },
+                if norm[1] <= 0.01 {
+                    -1
+                } else if norm[1] >= 0.99 {
+                    1
+                } else {
+                    0
+                },
+            );
+            if ex == 0 && ey == 0 {
+                LAST_EDGE_PAN_US.store(0, Ordering::Relaxed);
+            } else {
+                let now = now_us();
+                let last = LAST_EDGE_PAN_US.load(Ordering::Relaxed);
+                let px = if last == 0 {
+                    0
+                } else {
+                    ((now.saturating_sub(last) / 1000) * 2).clamp(2, 24) as i32
+                };
+                LAST_EDGE_PAN_US.store(now, Ordering::Relaxed);
+                if px > 0 {
+                    cancel_pan_lerp(cam);
+                    let heading = ((cam + 0x238) as *const f32).read_unaligned();
+                    let zoom = ((cam + 0x314) as *const f32).read_unaligned();
+                    let delta = drag_pixels_delta(ex * px, ey * px, heading, zoom);
+                    if delta.iter().all(|d| d.is_finite()) && delta != [0.0, 0.0] {
+                        let d = Vec4([delta[0], delta[1], 0.0, 0.0]);
+                        let add: unsafe extern "C" fn(u64, *const [f32; 4]) -> u8 =
+                            std::mem::transmute(base + MAP_ADD_TARGET_DELTA);
+                        let _ = add(cam, &d.0);
+                        after_pan_or_zoom(base, handler, cam);
+                    }
+                }
+            }
+        }
+    });
 }
 
 unsafe extern "C" fn map_bind_entered(regs: *mut Regs) {
@@ -1679,8 +1800,9 @@ unsafe extern "C" fn map_cam_returned(rax: u64, slot: *mut u64) {
     apply_map_inputs(base, handler, cam);
 }
 
-/// Applies the queued drag, wheel zoom and cursor follow to a live
-/// map camera (handler and camera checked by the caller).
+/// Applies the queued drag and wheel zoom to a live map camera (handler
+/// and camera checked by the caller). The cursor follow is applied on
+/// update exit instead (`apply_map_cursor`).
 ///
 /// 9yyv fork: called from the get-cam return above and from
 /// [`map_update_entered`]. On this build the get-cam call site the
@@ -1706,26 +1828,15 @@ fn apply_map_inputs(base: usize, handler: u64, cam: u64) {
     }
     let drag = mm::take_drag();
     let wheel = mm::take_zoom_wheel();
-    let follow = mm::map_cursor_active();
-    if !follow && drag.is_none() && wheel == 0 {
+    if drag.is_none() && wheel == 0 {
         return;
     }
     let _ = std::panic::catch_unwind(|| {
         // SAFETY: handler and camera live on this, the map's, thread; every
         // function called had its prologue checked at install.
         unsafe {
-            if follow && MAP_HELPERS_OK.load(Ordering::Relaxed) {
-                ensure_map_cursor(base, handler);
-                // Not locked onto a blip or pulled toward one while the mouse points.
-                ((cam + 0x48b) as *mut u8).write(2);
-                let norm = mm::cursor_norm();
-                let set_norm: unsafe extern "C" fn(u64, *const [f32; 2]) =
-                    std::mem::transmute(base + MAP_SET_CURSOR_NORM);
-                let set_active: unsafe extern "C" fn(u64, u8) =
-                    std::mem::transmute(base + MAP_SET_CURSOR_ACTIVE);
-                set_norm(handler, &norm);
-                set_active(handler, 1);
-            }
+            // Cursor follow is applied on update exit (apply_map_cursor): at
+            // entry the title's own pad-cursor update below overwrites it.
             if let Some(step) = drag {
                 ensure_map_cursor(base, handler);
                 cancel_pan_lerp(cam);
@@ -2155,6 +2266,13 @@ unsafe fn install_menus(base: usize) {
                 );
             }
             MAP_HOOKED.store(true, Ordering::Release);
+            // The update's return, for the cursor follow (map_update_returned).
+            match callhook::after_stub(map_update_returned) {
+                Ok(stub) => MAP_UPDATE_AFTER.store(stub, Ordering::Release),
+                Err(e) => tracing::warn!(
+                    "menu mouse: map cursor exit hook not in ({e}); the cursor follow will be overwritten by the pad cursor"
+                ),
+            }
         }
         Err(e) => tracing::warn!("menu mouse: no map (its update is not the code expected: {e})"),
     }

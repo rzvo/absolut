@@ -43,9 +43,9 @@ fn main() {
     println!("cargo:rerun-if-env-changed=ABSOLUT_BUILD_ID");
     let id = env::var("ABSOLUT_BUILD_ID").ok().filter(|v| !v.is_empty());
     println!("cargo:rustc-env=ABSOLUT_BUILD_ID={}", id.as_deref().unwrap_or("dev"));
-    println!("cargo:rerun-if-env-changed=WHISKEY_UPDATE_REPO");
+    println!("cargo:rerun-if-env-changed=ABSOLUT_UPDATE_REPO");
     println!("cargo:rerun-if-env-changed=GITHUB_REPOSITORY");
-    let repo = ["WHISKEY_UPDATE_REPO", "GITHUB_REPOSITORY"]
+    let repo = ["ABSOLUT_UPDATE_REPO", "GITHUB_REPOSITORY"]
         .into_iter()
         .filter_map(|key| env::var(key).ok())
         .find(|v| !v.is_empty())
@@ -55,11 +55,11 @@ fn main() {
         for part in [owner, project] {
             assert!(!matches!(part, "" | "." | "..")
                 && part.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b)),
-                "Invalid Whiskey update repository");
+                "Invalid Absolut update repository");
         }
-        assert!(!repo.eq_ignore_ascii_case("skuza-oss/vodka"), "Use your Whiskey fork");
+        assert!(!repo.eq_ignore_ascii_case("skuza-oss/vodka"), "Use your Absolut fork");
     }
-    println!("cargo:rustc-env=WHISKEY_UPDATE_REPO={repo}");
+    println!("cargo:rustc-env=ABSOLUT_UPDATE_REPO={repo}");
     emit_shipped_shaders();
     tauri_build::build();
 }

@@ -1,4 +1,4 @@
-# NOTICE — Absolut Port v0.1.0
+# NOTICE — Absolut Port v1.0.0
 
 ## حقوق الأساس الأصلي (Vodka)
 

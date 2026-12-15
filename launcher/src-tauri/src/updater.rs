@@ -17,7 +17,7 @@ use zip::ZipArchive;
 use crate::config::{ENGINE_EXE, ENGINE_EXE_LEGACY, LAUNCHER_EXE, LAUNCHER_EXE_LEGACY};
 use crate::process;
 
-pub const REPO: &str = env!("WHISKEY_UPDATE_REPO");
+pub const REPO: &str = env!("ABSOLUT_UPDATE_REPO");
 pub const ASSET_NAME: &str = "absolut-win64.zip";
 pub const CHECKSUMS_NAME: &str = "SHA256SUMS.txt";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -167,10 +167,10 @@ fn verified_digest(text: &str, repo: &str, version: &str) -> Result<String> {
     let public_key = include_bytes!("../update-public.der");
     UnparsedPublicKey::new(&RSA_PKCS1_2048_8192_SHA256, public_key.as_slice())
         .verify(manifest.as_bytes(), &signature)
-        .map_err(|_| anyhow!("Whiskey publisher signature verification failed"))?;
-    ensure!(manifest.starts_with(&format!("# Whiskey {repo} v{version}\n")),
+        .map_err(|_| anyhow!("Absolut publisher signature verification failed"))?;
+    ensure!(manifest.starts_with(&format!("# Absolut {repo} v{version}\n")),
         "Release source or version does not match the signed manifest");
-    parse_checksum(manifest, ASSET_NAME).context("Missing signed Whiskey ZIP checksum")
+    parse_checksum(manifest, ASSET_NAME).context("Missing signed Absolut ZIP checksum")
 }
 
 fn signed_checksum(client: &Client, url: &str, version: &str) -> Result<String> {
@@ -205,7 +205,7 @@ fn http_client(timeout: Duration) -> Result<Client> {
         }))
         .connect_timeout(Duration::from_secs(15))
         .timeout(timeout)
-        .user_agent(format!("Whiskey-Launcher/{CURRENT_VERSION}"))
+        .user_agent(format!("Absolut-Launcher/{CURRENT_VERSION}"))
         .build()
         .context("Creating HTTP client for updater")
 }
@@ -233,7 +233,7 @@ fn append_suffix(path: &Path, suffix: &str) -> PathBuf {
 
 /// Only the fork selected at build time can supply an update.
 /// Absolut fork: updates come from this fork's own GitHub releases
-/// (WHISKEY_UPDATE_REPO at build time; asset absolut-win64.zip plus
+/// (ABSOLUT_UPDATE_REPO at build time; asset absolut-win64.zip plus
 /// SHA256SUMS.txt, verified before anything is replaced).
 pub fn check() -> Result<UpdateInfo> {
     ensure!(!REPO.is_empty(), "This build has no Absolut update repository configured.");
@@ -273,7 +273,7 @@ pub fn check() -> Result<UpdateInfo> {
     if update_available {
         for (file, entry) in [(ASSET_NAME, asset), (CHECKSUMS_NAME, checksums)] {
             ensure!(entry.is_some_and(|a| release_asset(REPO, &release.tag_name, file, &a.browser_download_url)),
-                "Missing or invalid Whiskey release file {file}");
+                "Missing or invalid Absolut release file {file}");
         }
     }
 
@@ -330,7 +330,7 @@ fn download_verified_zip(
     emit_progress(
         app,
         "downloading",
-        format!("Downloading Whiskey v{}…", info.latest_version),
+        format!("Downloading Absolut v{}…", info.latest_version),
         0,
         info.asset_size,
     );
@@ -374,7 +374,7 @@ fn download_verified_zip(
             emit_progress(
                 app,
                 "downloading",
-                format!("Downloading Whiskey v{}…", info.latest_version),
+                format!("Downloading Absolut v{}…", info.latest_version),
                 downloaded,
                 total,
             );
@@ -400,7 +400,7 @@ fn download_verified_zip(
     Ok(temp)
 }
 
-/// Relative path allowed to be extracted from a Whiskey release archive.
+/// Relative path allowed to be extracted from an Absolut release archive.
 /// Never touches `data/`, `cache/`, runtime DLL folders, `launcher-config.json`, or game files.
 fn allowed_release_entry(raw: &str) -> Option<PathBuf> {
     let normalized = raw.replace('\\', "/");
@@ -450,7 +450,7 @@ fn write_atomic_file(dest: &Path, bytes: &[u8]) -> Result<()> {
             if dest.exists() {
                 fs::remove_file(dest).with_context(|| {
                     format!(
-                        "Could not replace {} — close Whiskey / the game before updating",
+                        "Could not replace {} — close Absolut / the game before updating",
                         dest.display()
                     )
                 })?;
@@ -643,7 +643,7 @@ mod tests {
     #[test]
     #[ignore = "requires packaged release assets"]
     fn signed_distribution() {
-        let root = PathBuf::from(std::env::var_os("WHISKEY_TEST_ASSETS").unwrap());
+        let root = PathBuf::from(std::env::var_os("ABSOLUT_TEST_ASSETS").unwrap());
         let manifest = fs::read_to_string(root.join(CHECKSUMS_NAME)).unwrap();
         let digest = verified_digest(&manifest, REPO, CURRENT_VERSION).unwrap();
         let bytes = fs::read(root.join(ASSET_NAME)).unwrap();

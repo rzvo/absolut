@@ -1,17 +1,11 @@
-# Whiskey changelog
+# Absolut changelog
 
-## 0.1.1
+## 1.0.0
 
-- Fixed flickering black squares on sunlit railings, docks and foliage by preserving the shadow flags for each tile.
-- Updated the engine to the VODKA v0.7.0 foundation while retaining Whiskey’s launcher and signed updates.
-- Kept translated shaders available on disk write failures, corrected masked pipeline fallback and expanded pipeline preloading.
-- Added a link to [Spotify Radio v2.0.1](https://github.com/alexguale0508/LARP-SpotifyRadio/releases/tag/v2.0.1) in PC Setup. This optional add-on is distributed separately.
+- **Frame generation fixed on RTX 20/30 cards**: the installer now enables true dynamic MFG (`[XeFG] DynamicMFG=true`) with your chosen multiplier as the ceiling. Previous builds wrote the DynamicMFG keys to the wrong section (silently ignored) and used `auto` values that resolve to the defaults (2x / dynamic off), so FG never came up at high multipliers on those cards. GTX cards keep the FSR FG route.
+- **Ultrawide settling fixed**: the host no longer decides before the VI-Ultrawide patches have landed and falls back to a listed 16:9 size (black bars on 21:9/32:9). Settling now waits (bounded) for the patcher to write or declare failure, and unsupported builds fail fast with a clear `uw:` log line instead of timing out silently.
+- **Map cursor follow fixed**: the mouse cursor ring on the pause map no longer stays pinned to the centre. The follow is now applied when the map update exits, after the title's own pad-cursor update, instead of at entry where it was overwritten every frame (drag and wheel zoom were unaffected and kept working). Dragging with the left (or middle) button still pans 1:1, and pushing the cursor to a map edge now keeps the camera travelling that way.
+- **Signed auto-update fixed**: releases are now signed with the Absolut publisher key (the launcher previously embedded the upstream publisher key and could never verify Absolut releases). The signed manifest header is `# Absolut rzvo/absolut vX`. Note: 0.1.0 builds verify with the old key, so update to 1.0.0 manually once (one download from the release page); updates.verify normally from 1.0.0 onward.
+- Version bump 0.1.0 -> 1.0.0 (engine and launcher).
 
-## 0.1.0
-
-- Verify new releases against the publisher key and archive checksum before installation.
-- First Whiskey preview for Windows x64 with the Bourbon launcher and @frizzynero creator credit.
-- Includes the native UHD lighting dispatch correction, shader replacement set and hardware ray tracing support from the playtested renderer.
-- The release ships source and a separate archive of performance research. Frame drops in gunfights and texture flicker near trees remain open.
-
-Earlier version numbers belong to the upstream project. See the historical changelog in the research archive.
+Earlier version numbers belong to the upstream foundation. See the historical notes in the research archive.
