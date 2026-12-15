@@ -649,6 +649,16 @@ fn ensure_absolut_injected(config: &config::Config, root: &Path, output: &mut Ou
     } else {
         output.note("Absolut: جارٍ حقن فريم جين Absolut داخل المحرك لأول مرة…");
     }
+    // Absolut fork: the silent installer is a windowed PyInstaller build whose
+    // bootloader exits at once while its child keeps extracting/installing in
+    // the background (~a minute from a cold extraction; measured). Trusting
+    // that exit code launched the engine before dxgi.dll/the settings sync
+    // landed, so first-run downloads got no frame generation at all. Wait for
+    // the installer's own completion signal instead: it rewrites the
+    // `.absolut-injected` marker as its last step (both full and
+    // settings-only runs), so a fresher marker mtime (+ dxgi present) means
+    // the payload on disk is complete.
+    let marker_before = fs::metadata(&marker).and_then(|m| m.modified()).ok();
     match command.output() {
         Ok(result) => {
             for line in String::from_utf8_lossy(&result.stdout).lines() {
@@ -658,7 +668,22 @@ fn ensure_absolut_injected(config: &config::Config, root: &Path, output: &mut Ou
                 output.note(format!("Absolut: {line}"));
             }
             if result.status.success() {
-                output.note("Absolut: اكتمل الحقن بنجاح");
+                let deadline = Instant::now() + Duration::from_secs(180);
+                let ready = loop {
+                    let fresh = fs::metadata(&marker)
+                        .and_then(|m| m.modified())
+                        .is_ok_and(|mtime| marker_before.is_none_or(|before| mtime > before))
+                        && dxgi.is_file();
+                    if fresh || Instant::now() >= deadline {
+                        break fresh;
+                    }
+                    thread::sleep(Duration::from_millis(250));
+                };
+                if ready {
+                    output.note("Absolut: اكتمل الحقن بنجاح");
+                } else {
+                    output.note("Absolut: الحقن لم يكتمل خلال المهلة — اللعبة راح تكمل بدون تحديث فريم جين، وأعد المحاولة بالتشغيل القادم");
+                }
             } else {
                 output.note(format!(
                     "Absolut: فشل الحقن التلقائي (exit {}) — اللعبة راح تكمل بدون حقن",

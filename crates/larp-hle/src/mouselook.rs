@@ -1587,7 +1587,9 @@ fn apply_map_cursor(base: usize, handler: u64, cam: u64) {
                     cancel_pan_lerp(cam);
                     let heading = ((cam + 0x238) as *const f32).read_unaligned();
                     let zoom = ((cam + 0x314) as *const f32).read_unaligned();
-                    let delta = drag_pixels_delta(ex * px, ey * px, heading, zoom);
+                    // Negated like the drag delta above (same measured inversion).
+                    let raw = drag_pixels_delta(ex * px, ey * px, heading, zoom);
+                    let delta = [-raw[0], -raw[1]];
                     if delta.iter().all(|d| d.is_finite()) && delta != [0.0, 0.0] {
                         let d = Vec4([delta[0], delta[1], 0.0, 0.0]);
                         let add: unsafe extern "C" fn(u64, *const [f32; 4]) -> u8 =
@@ -1845,6 +1847,10 @@ fn apply_map_inputs(base: usize, handler: u64, cam: u64) {
                     let zoom = ((cam + 0x314) as *const f32).read_unaligned();
                     drag_pixels_delta(step.dx_px, step.dy_px, heading, zoom)
                 });
+                // Absolut: measured live on this build, both delta paths pan
+                // opposite the hand (drag right pans left, drag up pans down):
+                // this build's plane/heading signs invert Darner's, so negate.
+                let delta = [-delta[0], -delta[1]];
                 if delta.iter().all(|d| d.is_finite()) && delta != [0.0, 0.0] {
                     let d = Vec4([delta[0], delta[1], 0.0, 0.0]);
                     let add: unsafe extern "C" fn(u64, *const [f32; 4]) -> u8 =

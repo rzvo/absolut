@@ -1,8 +1,9 @@
 # Absolut Port v1.0.0
 
 Update release: frame generation on RTX 20/30 cards fixed, map cursor
-follow fixed, ultrawide settling fixed, and signed auto-update now works
-with the Absolut publisher key. `v0.1.0` stays up as-is.
+follow and drag direction fixed, ultrawide settling fixed, and signed
+auto-update now works with the Absolut publisher key. `v0.1.0` stays up
+as-is.
 
 ## Downloads
 
@@ -19,8 +20,8 @@ with the Absolut publisher key. `v0.1.0` stays up as-is.
 SHA-256:
 
 ```
-59213f62084ad7940ef90e7cbf318258e0035aef53f19be4c37b71afa5211eb2  absolut-port-v1.0.0.zip
-3f0baeeca97b3ffaea0d789e9292bb79163302e4b4e65f735a6e15f996d9a511  absolut-win64.zip (auto-update asset)
+4c4101c87f10bda16f110c6f366d0cd9123d39510764b22b794db22569d2c18c  absolut-port-v1.0.0.zip
+85a24b8bc4fd5dc0a3a1805c1807697335a9b2e07e5f985f3c1432f5d2d944dc  absolut-win64.zip (auto-update asset)
 ```
 
 ## What's fixed in 1.0.0
@@ -31,10 +32,12 @@ SHA-256:
   ignored) and used `auto` values that resolve to 2x / dynamic off, so FG
   never came up at high multipliers on those cards. GTX cards fall back to
   FSR FG.
-- **Map cursor follow**: the mouse ring on the pause map no longer stays
-  pinned to the centre — the follow is applied when the map update exits,
-  after the title's own pad-cursor update. Left-button drag still pans 1:1,
-  and pushing the cursor to a map edge keeps the camera travelling that way.
+- **Map cursor and drag direction**: the mouse ring on the pause map now
+  follows the mouse (applied on update exit, after the title's own
+  pad-cursor update), drag follows the hand in the correct direction
+  (right pans right, up pans up — this build's signs inverted both delta
+  paths), and pushing the cursor to a map edge keeps the camera travelling
+  that way.
 - **Ultrawide settling**: the host no longer decides before the VI-Ultrawide
   patches land and falls back to a listed 16:9 size with black bars.
   Settling now waits (bounded) for the patcher to write or declare failure,
@@ -42,6 +45,11 @@ SHA-256:
   is still pillarboxed, check the log: an unsupported game version can be
   allowed with `ignore_gamever = true` in `ultrawide\uw-options.ini` (every
   patch byte is still verified first).
+- **First-run injection wait**: fixed frame generation missing on fresh
+  downloads. The silent installer's bootloader exits instantly while its
+  child keeps installing in the background, so the launcher used to start
+  the engine before `dxgi.dll` landed. It now waits for the installer's own
+  completion marker (bounded) before launching.
 - **Mods & arabization install location**: loaders (Oden, arabization) must be
   installed into the Absolut port folder beside `absolut.exe` — native mods go
   in `mods\` there, and the Oden/arabization installers should get the Absolut
