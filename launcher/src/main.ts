@@ -830,17 +830,6 @@ function updateChrome(): void {
     quickLaunch.title = !isRunning && !ready ? 'أنهِ الإعداد بالصفحة الرئيسية أولًا' : ''
   }
 
-  const arabicBtn = el<HTMLButtonElement>('tool-arabic')
-  if (arabicBtn) {
-    const arabicOn = config.launch.arabicScope === 'menus' || config.launch.arabicScope === 'both'
-    arabicBtn.setAttribute('aria-pressed', String(arabicOn))
-    arabicBtn.classList.toggle('on', arabicOn)
-    arabicBtn.disabled = !!process?.active || stopping || starting
-    arabicBtn.title = arabicOn
-      ? 'تعريب Absolut مفعّل (اضغط للإيقاف — التفاصيل بأسفل صفحة اللعب)'
-      : 'تعريب Absolut: شغّله من هنا قبل اللعب (التفاصيل: النطاق والخط والحجم بأسفل صفحة اللعب)'
-  }
-
   const modBtn = el<HTMLButtonElement>('modmenu-toggle')
   if (modBtn) {
     modBtn.setAttribute('aria-pressed', String(config.launch.modMenu))
@@ -849,6 +838,20 @@ function updateChrome(): void {
     modBtn.title = config.launch.modMenu
       ? 'قائمة Absolut مفعّلة: تُفتح داخل اللعبة بـF7 (اضغط للإلغاء قبل اللعب)'
       : 'قائمة Absolut (F7): فعّلها من هنا قبل اللعب وتُفتح داخل اللعبة بـF7'
+  }
+
+  const arabicBtn = el<HTMLButtonElement>('tool-arabic')
+  if (arabicBtn) {
+    const arabicOn = config.launch.arabicScope === 'menus' || config.launch.arabicScope === 'both'
+    arabicBtn.setAttribute('aria-pressed', String(arabicOn))
+    arabicBtn.disabled = !!process?.active || stopping || starting
+    arabicBtn.title = arabicOn
+      ? 'تعريب Absolut مفعّل (اضغط للإيقاف)'
+      : 'تعريب Absolut: شغّله من هنا قبل اللعب'
+  }
+  const arabicPanel = el('arabic-settings-panel')
+  if (arabicPanel) {
+    arabicPanel.hidden = !(config.launch.arabicScope === 'menus' || config.launch.arabicScope === 'both')
   }
 
   applyArabicFont()
@@ -1355,48 +1358,7 @@ function renderPlay(): string {
         <div id="quick-graphics-body">${renderQuickGraphicsInner()}</div>
       </section>
 
-      <section class="quick-card" aria-label="تعريب Absolut">
-        <div class="section-head">
-          <h2 class="section-title">تعريب Absolut</h2>
-        </div>
-        <div class="setting-row">
-          <div class="setting-info">
-            <div class="setting-label-row"><span class="setting-label">نطاق التعريب</span></div>
-            <p class="setting-desc">قوائم البورت الآن؛ الحوارات تُمرّر للمحرك وتُفعّل مع حزمة الترجمة داخل البورت.</p>
-          </div>
-          <div class="setting-control-cell">
-            ${renderSegmentedHtml('option', 'arabicScope', config.launch.arabicScope, [
-              { value: 'off', label: 'مطفي' },
-              { value: 'menus', label: 'قوائم فقط' },
-              { value: 'dialogues', label: 'حوارات فقط' },
-              { value: 'both', label: 'الاثنان' },
-            ])}
-          </div>
-        </div>
-        <div class="setting-row">
-          <div class="setting-info">
-            <div class="setting-label-row"><span class="setting-label">الخط العربي</span></div>
-          </div>
-          <div class="setting-control-cell">
-            <div class="segmented" role="radiogroup" aria-label="الخط العربي">${Object.entries(ARABIC_FONTS)
-              .map(([key, f]) => `<button type="button" class="seg-btn arabic-font-opt" style="font-family:'AbsolutArabic-${key}'" data-action="arabic-font" data-value="${key}" aria-pressed="${config.launch.arabicFont === key}">${f.label}</button>`)
-              .join('')}</div>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div class="setting-info">
-            <div class="setting-label-row"><span class="setting-label">حجم الخط</span></div>
-          </div>
-          <div class="setting-control-cell">
-            ${renderSegmentedHtml('option', 'arabicFontSize', String(config.launch.arabicFontSize), [
-              { value: '0.9', label: 'صغير' },
-              { value: '1', label: 'عادي' },
-              { value: '1.15', label: 'كبير' },
-              { value: '1.3', label: 'ضخم' },
-            ])}
-          </div>
-        </div>
-      </section>
+
 
     </div>`
 }
@@ -2891,6 +2853,7 @@ function renderPane(): void {
       appendConsoleLines(logLines, true)
       wireConsoleScroll()
       break
+
   }
 
   updateChrome()
@@ -3638,16 +3601,15 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       if (process?.active) await stopProcess()
       else await launchProcess('play')
       break
+    case 'toggle-modmenu':
+      config.launch.modMenu = !config.launch.modMenu
+      await saveConfig('قائمة Absolut')
+      updateChrome()
+      break
     case 'toggle-arabic-tool':
       config.launch.arabicScope = config.launch.arabicScope === 'off' ? 'both' : 'off'
       await saveConfig('تعريب Absolut')
       applyArabicFont()
-      updateChrome()
-      if (tab === 'Play') renderPane()
-      break
-    case 'toggle-modmenu':
-      config.launch.modMenu = !config.launch.modMenu
-      await saveConfig('قائمة Absolut')
       updateChrome()
       break
     case 'arabic-font': {
@@ -3656,7 +3618,9 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
         config.launch.arabicFont = value
         await saveConfig('تعريب Absolut')
         applyArabicFont()
-        if (tab === 'Play') renderPane()
+        document
+          .querySelectorAll<HTMLButtonElement>('[data-action="arabic-font"]')
+          .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)))
       }
       break
     }
@@ -4469,17 +4433,59 @@ function mountShell(): void {
             </div>
             <div class="absolut-tools">
               <span class="absolut-tools-label">أدوات Absolut</span>
-              <button type="button" class="btn smooth-toggle" id="modmenu-toggle" data-action="toggle-modmenu" aria-pressed="false" title="المود منيو (قائمة Absolut بـF7): فعّله من هنا قبل اللعب">
-                ${icons.spark}<span>المود منيو</span>
-              </button>
-              <button type="button" class="btn smooth-toggle" id="tool-arabic" data-action="toggle-arabic-tool" aria-pressed="false" title="تعريب Absolut: تشغيل/إيقاف سريع (التفاصيل: النطاق والخط والحجم بأسفل صفحة اللعب)">
-                ${icons.spark}<span>التعريب</span>
-              </button>
+              <span class="tool-item">
+                <button type="button" class="tool-switch" id="modmenu-toggle" data-action="toggle-modmenu" aria-pressed="false" title="المود منيو (قائمة Absolut بـF7): فعّله من هنا قبل اللعب"><span class="tool-knob"></span></button>
+                <span>المود منيو</span>
+              </span>
+              <span class="tool-item">
+                <button type="button" class="tool-switch" id="tool-arabic" data-action="toggle-arabic-tool" aria-pressed="false" title="تعريب Absolut: تشغيله يعرض إعدادات التعريب أسفل الشريط"><span class="tool-knob"></span></button>
+                <span>التعريب</span>
+              </span>
             </div>
             <button type="button" class="btn primary btn-launch" id="topbar-launch" data-action="topbar-launch" disabled>
               ${icons.play}<span>لعب</span>
             </button>
           </header>
+          <div id="arabic-settings-panel" class="arabic-panel" hidden>
+            <div class="arabic-panel-title">تعريب Absolut</div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label-row"><span class="setting-label">نطاق التعريب</span></div>
+                <p class="setting-desc">قوائم البورت الآن؛ الحوارات تُمرّر للمحرك وتُفعّل مع حزمة الترجمة داخل البورت.</p>
+              </div>
+              <div class="setting-control-cell">
+                ${renderSegmentedHtml('option', 'arabicScope', config.launch.arabicScope, [
+                  { value: 'off', label: 'مطفي' },
+                  { value: 'menus', label: 'قوائم فقط' },
+                  { value: 'dialogues', label: 'حوارات فقط' },
+                  { value: 'both', label: 'الاثنان' },
+                ])}
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label-row"><span class="setting-label">الخط العربي</span></div>
+              </div>
+              <div class="setting-control-cell">
+                <div class="segmented" role="radiogroup" aria-label="الخط العربي">${Object.entries(ARABIC_FONTS)
+                  .map(([key, f]) => `<button type="button" class="seg-btn arabic-font-opt" style="font-family:'AbsolutArabic-${key}'" data-action="arabic-font" data-value="${key}" aria-pressed="${config.launch.arabicFont === key}">${f.label}</button>`)
+                  .join('')}</div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label-row"><span class="setting-label">حجم الخط</span></div>
+              </div>
+              <div class="setting-control-cell">
+                ${renderSegmentedHtml('option', 'arabicFontSize', String(config.launch.arabicFontSize), [
+                  { value: '0.9', label: 'صغير' },
+                  { value: '1', label: 'عادي' },
+                  { value: '1.15', label: 'كبير' },
+                  { value: '1.3', label: 'ضخم' },
+                ])}
+              </div>
+            </div>
+          </div>
           <main class="canvas" id="canvas">
             <div class="canvas-inner">
               <div class="update-banner" id="update-banner" role="region" aria-label="Absolut update" hidden></div>

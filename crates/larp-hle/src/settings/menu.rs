@@ -393,6 +393,7 @@ fn close(s: &mut State) {
     s.menu.tab_mouse_held = false;
     s.menu.swallow = true;
     overlay::hide();
+    overlay::hide_corner();
 }
 
 fn control_choice_count(row: ControlRow) -> usize {
@@ -1332,22 +1333,40 @@ pub fn open_absolut() {
     show(s);
 }
 
-/// Absolut fork: the F7 quick panel — the curated rows of [`ABSOLUT_KEYS`]
-/// in our black/blue identity (the overlay palette shared with F9/F10).
+/// Absolut fork: close the quick menu if it is the one showing (F7 while open).
+pub fn close_absolut() {
+    let mut guard = state();
+    let Some(s) = guard.as_mut() else {
+        return;
+    };
+    if s.menu.open && s.menu.page == ABSOLUT_PAGE {
+        close(s);
+    }
+}
+
+/// Absolut fork: the F7 quick panel — a narrow left-corner panel in our
+/// black/blue identity (like the F9 corner panel's place), listing the
+/// curated rows of [`ABSOLUT_KEYS`]. Input/apply reuse the F10 machinery.
 fn show_absolut(s: &mut State) {
+    const COLS: u16 = 46;
     let list = on_page(s, ABSOLUT_PAGE);
     let at = s.menu.cursor[ABSOLUT_PAGE].min(list.len().saturating_sub(1));
     let top = s.menu.top[ABSOLUT_PAGE];
     let mut rows = Vec::new();
-    rows.push(title_bar(s));
-    rows.push(tabs_row(s));
+    rows.push(row(
+        Band::Title {
+            restart_focused: false,
+            restart_armed: false,
+        },
+        vec![
+            span(1, "ABSOLUT", Tone::Heading),
+            span(9, format!("v{}", env!("CARGO_PKG_VERSION")), Tone::Dim),
+            span(COLS - 9, "F7", Tone::Dim),
+        ],
+    ));
     rows.push(row(
         Band::Plain,
-        vec![span(
-            1,
-            "Absolut quick menu - F7 toggles, Esc closes.",
-            Tone::Dim,
-        )],
+        vec![span(1, "Quick menu - Esc closes.", Tone::Dim)],
     ));
     rows.push(rule());
     for slot in 0..VISIBLE {
@@ -1358,25 +1377,16 @@ fn show_absolut(s: &mut State) {
         let opt = &s.opts[o];
         let selected = !s.menu.restart_cursor && top + slot == at;
         let label_tone = if selected { Tone::Heading } else { Tone::Text };
-        let mut spans = vec![span(LABEL_AT, opt.def.label, label_tone)];
+        let mut spans = vec![span(1, opt.def.label, label_tone)];
         match (&opt.env, s.menu.edit.filter(|_| selected)) {
             (Some((text, _)), _) => {
-                spans.push(span(VALUE_AT, text.clone(), Tone::Fixed));
-                spans.push(span(WHEN_AT, "environment", Tone::Fixed));
+                spans.push(span(28, text.clone(), Tone::Fixed));
             }
             (None, Some(e)) => {
-                spans.push(span(
-                    VALUE_AT,
-                    format!("< {} >", opt.text(pick(e))),
-                    Tone::Value,
-                ));
-                let (w, t) = when_for(opt, s.live);
-                spans.push(span(WHEN_AT, w, t));
+                spans.push(span(28, format!("< {} >", opt.text(pick(e))), Tone::Value));
             }
             (None, None) => {
-                spans.push(span(VALUE_AT, opt.text(opt.wanted), Tone::Value));
-                let (w, t) = when_for(opt, s.live);
-                spans.push(span(WHEN_AT, w, t));
+                spans.push(span(28, opt.text(opt.wanted), Tone::Value));
             }
         }
         rows.push(row(
@@ -1390,21 +1400,17 @@ fn show_absolut(s: &mut State) {
     }
     rows.push(rule());
     let selected = list.get(at).map(|&o| &s.opts[o]);
-    let mut about = selected.map_or_else(Vec::new, |o| wrap(o.def.about, (COLUMNS - 2) as usize));
+    let mut about = selected.map_or_else(Vec::new, |o| wrap(o.def.about, (COLS - 2) as usize));
     about.resize(ABOUT_ROWS, String::new());
     for line in about.into_iter().take(ABOUT_ROWS) {
         rows.push(row(Band::Plain, vec![span(1, line, Tone::Text)]));
     }
     rows.push(row(
         Band::Plain,
-        vec![span(
-            1,
-            "Up/Down move  Enter change  Left/Right tab  Esc close  F7 hide",
-            Tone::Dim,
-        )],
+        vec![span(1, "Up/Dn move  Enter change  Esc/F7 close", Tone::Dim)],
     ));
-    overlay::show(Panel {
-        columns: COLUMNS,
+    overlay::show_in_corner(Panel {
+        columns: COLS,
         rows,
     });
 }

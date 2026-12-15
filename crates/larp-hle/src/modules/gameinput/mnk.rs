@@ -3282,6 +3282,11 @@ pub(crate) fn window_message(
     // The title's menus and map: the cursor shows and is theirs.
     let ui = crate::mouselook::ui_mode();
     if ui != UiMode::None {
+        // Absolut fork: F7 again closes the quick menu it opened.
+        if message == wm::WM_KEYDOWN && wparam == 0x76 /* VK_F7 */ && absolut_menu_on() {
+            crate::settings::close_absolut();
+            return Some(0);
+        }
         match message {
             wm::WM_SETCURSOR if (lparam & 0xFFFF) as u32 == wm::HTCLIENT => {
                 // SAFETY: plain Win32 calls on the window's thread; a system cursor.
