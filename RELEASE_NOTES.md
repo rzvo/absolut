@@ -6,19 +6,20 @@ control everywhere.
 
 ## Downloads
 
-- **Port (required)**: `absolut-port-v0.1.0.zip` — `absolut-launcher.exe` +
-  `absolut.exe` + runtime folders. Unzip fully into one folder, open the
-  launcher, pick your game folder, press Play (Arabic UI: «لعب»).
-- **Frame generation (separate, optional)**: `Absolut Generate.exe` — run it
-  once in the port folder to inject the Absolut Frame Generator payload
-  beside `absolut.exe`. The original standalone 9yyv Frame Generator is
-  unchanged and remains available as-is for the previous port.
+- **Port (required, complete)**: `absolut-port-v0.1.0.zip` — `absolut-launcher.exe` +
+  `absolut.exe` + the frame-generation installer (`absolut-silent.exe`, injected
+  automatically on first Play) + runtime folders. Unzip fully into one folder,
+  open the launcher, pick your game folder, press Play (Arabic UI: «لعب»).
+- **Frame generation installer (separate)**: `Absolut Generate.exe` — the same
+  installer on its own, to update the FG payload on an existing install. The
+  original standalone 9yyv Frame Generator is unchanged and remains available
+  as-is for the previous port.
 - `SHA256SUMS.txt` — checksums for both files below.
 
 SHA-256:
 
 ```
-2edfc558fd4d5cd8ede3eeb8fda044aa8c9477b82c0462b33a247f2bbbe3f5fb  absolut-port-v0.1.0.zip
+6253a305fc3115ee5dd6e3110a282f4532051c68d1ef81d3b9b26bbede87cab5  absolut-port-v0.1.0.zip
 7728b67d77182135729d57f524dfe22e49e541356e700d9b7eda500c3cb0471b  absolut-win64.zip (auto-update asset)
 77fcb12ed37d8994010ad89cf5c39d5b85e5703c2d9452a26f23cf0f22b97435  Absolut Generate.exe
 ```

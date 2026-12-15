@@ -1,6 +1,6 @@
 # Absolut Port v0.1.0
 
-بورت عربي من Whiskey v0.1.1: لانشر `absolut-launcher.exe` (واجهة Absolut) + محرك `absolut.exe`. توليد الإطارات **منفصل**: نزّل مثبّت **Absolut Frame Generator** (`Absolut Generate.exe` من صفحة الإصدار) وشغّله مرة واحدة بجانب `absolut.exe` — لا قائمة OptiScaler داخل اللعبة.
+بورت عربي من Whiskey v0.1.1: لانشر `absolut-launcher.exe` (واجهة Absolut) + محرك `absolut.exe` + مثبّت **Absolut Frame Generator** (`absolut-silent.exe` داخل الحزمة كملف منفصل، يُحقن تلقائيًا عند أول «لعب») — لا قائمة OptiScaler داخل اللعبة.
 
 حقوق تعديلات وواجهة وحقن Absolut © 2026 rzvo (Absolut)، خاضعة لـ GPL-3.0-or-later مع الأصل. انظر [NOTICE](NOTICE.md) و[LICENSE](LICENSE).
 
@@ -9,18 +9,18 @@
 تعديلات هذه النسخة (ديسمبر 2026):
 
 - واجهة لانشر عربية كاملة RTL: شريط علوي، نافذة ثابتة 1040×700، خطوط Plex + Ruqaa، خلفية سوداء/بيضاء، زر «لعب»، خيارات توليد إطارات حتى 6x.
-- توليد الإطارات منفصل عن البورت: مثبّت **Absolut Frame Generator** (`Absolut Generate.exe`، تنزيل مستقل من صفحة الإصدار) يُشغَّل مرة واحدة في مجلد المحرك فيحقن الحمولة بجانب `absolut.exe`؛ بعدها اللانشر يزامن اختياراته (المضاعف/المولّد/المحسّن) إلى ملف الإعدادات عند كل Play (`--settings-only` عبر `absolut-silent.exe` إن وُضع بجانب اللانشر). المجلد التقني للحمولة `absolut-fg` (بـ`OptiDllPath`)، واسم ملف الإعدادات التقني `OptiScaler.ini` ثابت كما يشترطه اللودر؛ قائمة OptiScaler داخل اللعبة معطلة عمدًا (`ShortcutKey=-1`) ولا يوجد مفتاح Insert للفريم جين. _(ملاحظة: تطبيق الفريم جين الأصلي المستقل ما زال باسم 9yyv كما هو للبورت القديم.)_
+- توليد الإطارات مدمج بالحزمة: مثبّت **Absolut Frame Generator** (`absolut-silent.exe`) موجود داخل ZIP البورت كملف منفصل، واللانشر يحقنه بجانب `absolut.exe` عند أول Play، ثم يزامن اختياراته (المضاعف/المولّد/المحسّن) عند كل تشغيل (`--settings-only`). المجلد التقني للحمولة `absolut-fg` (بـ`OptiDllPath`)، واسم ملف الإعدادات التقني `OptiScaler.ini` ثابت كما يشترطه اللودر؛ قائمة OptiScaler داخل اللعبة معطلة عمدًا (`ShortcutKey=-1`) ولا يوجد مفتاح Insert للفريم جين. _(ملاحظة: تطبيق الفريم جين الأصلي المستقل ما زال باسم 9yyv كما هو للبورت القديم، ومثبّت Absolut منفصل التحديث بملف `Absolut Generate.exe` بصفحة الإصدار.)_
 - محرك معدل: لوحتا F9/F10 بهوية Absolut (أسود صافي، أزرق Absolut ‏`#0091da`، توقيع ABSOLUT، زخارف أركان داخلية؛ الزوايا الخارجية مربعة تقنيًا لأن مسار النسخ خام)، وعداد F9 يعرض مضاعف الحقن (الكبير = الأساسي × المضاعف، الصغير الأزرق = الأساسي)، وتبويبات F10 أفقية بصيغة Gimzzy (pill)، وتسميات Frame Warp بلا تداخل.
 - زر **Restart Game** في أعلى قائمة F10: ضغطتان للتأكيد خلال 3 ثوانٍ (Esc أو أي تنقّل يلغي)، يحدّث إعدادات الفريم جين أولًا ثم يعيد تشغيل المحرك بنفس الوسائط — تغيير المضاعف من F10 يُطبَّق بدون الرجوع للانشر.
 - حدود Frame-rate cap ممتدة حتى 240، وتخطي الانترو اختياري ومطفي افتراضيًا (مفتاح «تخطي مقاطع البداية» بتبويب اللعبة والمسارات)، وعرض VRAM بالحجم الاسمي الثابت (8GB/12GB…) بلا تذبذب.
-- أسماء ملفات البورت Absolut خالصة: `absolut.exe` و`absolut-launcher.exe` (مع ترحيل تلقائي مرة واحدة من أسماء 9yyv.exe ثم whiskey.exe القديمة عند التحديث فوق مجلد قائم).
+- أسماء ملفات البورت Absolut خالصة: `absolut.exe` و`absolut-launcher.exe` و`absolut-silent.exe` داخل الحزمة (مع ترحيل تلقائي مرة واحدة من أسماء 9yyv.exe ثم whiskey.exe القديمة عند التحديث فوق مجلد قائم).
 
 ## ما الجديد مقابل الأساسي
 
 | البند | Whiskey 0.1.1 الأصلي | Absolut Port v0.1.0 |
 | --- | --- | --- |
 | الواجهة | إنجليزية (Bourbon) | عربية RTL كاملة بهوية Absolut |
-| توليد الإطارات | أصلي بالمحرك (+ MFG-Unlocker منفصل) | منفصل: Absolut Frame Generator (`Absolut Generate.exe` تنزيل مستقل) |
+| توليد الإطارات | أصلي بالمحرك (+ MFG-Unlocker منفصل) | مدمج بالحزمة: Absolut Frame Generator (حقن تلقائي عند أول Play) |
 | التحديثات | فحص وتحديث من GitHub | بانر تحديث عند توفر إصدار أحدث (تنزيل وتثبيت بضغط المستخدم) |
 | قائمة OptiScaler باللعبة | Insert | معطلة عمدًا (`ShortcutKey=-1`, `DisableSplash=true`) |
 | تغيير FG أثناء اللعب | من اللانشر فقط | من F10 + Restart Game بضغطتين |
@@ -66,7 +66,7 @@
 2. فك الضغط كاملًا في مجلد واحد قابل للكتابة خارج مجلد اللعبة، وأبقِ الملفات معًا.
 3. افتح `absolut-launcher.exe`، ومن «الإعدادات ← اللعبة والمسارات» اختر مجلد اللعبة (الذي يحتوي `game_scarlett_master.exe`).
 4. من صفحة «ملفات التشغيل» تحقق من اكتمال Direct3D 12 Agility SDK ‏وSDL3 عند الحاجة. أول تحضير للشيدرز قد يستغرق دقائق.
-5. اختر DLSS + جودة (موصى به، لا Native/DLAA على 8GB)، والمضاعف (2x موصى به على 8GB)، ثم اضغط **«لعب»**. لتفعيل توليد الإطارات: نزّل `Absolut Generate.exe` من صفحة الإصدار وشغّله مرة واحدة في مجلد اللانشر/المحرك (يُنتج `absolut-fg` و`dxgi.dll` و`OptiScaler.ini` بجانب `absolut.exe`) — بدونه يعمل البورت بلا فريم جين.
+5. اختر DLSS + جودة (موصى به، لا Native/DLAA على 8GB)، والمضاعف (2x موصى به على 8GB)، ثم اضغط **«لعب»**. أول مرة يُحقن الفريم جين تلقائيًا بجانب `absolut.exe` من `absolut-silent.exe` المرفق بالحزمة (يُنتج `absolut-fg` و`dxgi.dll` و`OptiScaler.ini`) — لا تنزيل إضافي.
 6. داخل اللعبة: **F9** لوحة الأداء، **F10** قائمة الإعدادات. لتغيير المضاعف أثناء اللعب: غيّره من F10 ثم **Restart Game** مرتين (تأكيد خلال 3 ثوانٍ) — تُعاد اللعبة بنفس الإعدادات مطبقة.
 7. الخريطة: عجلة الماوس للزوم والسحب للتحريك أثناء فتحها.
 
@@ -98,10 +98,13 @@ cargo build --release -p larp
 
 هذه الحزمة مشتقة من Whiskey v0.1.1 — الاعتمادات التالية مرجعية للمشروع الأصلي وليست تعليمات تنزيل لهذه الحزمة:
 
+> Created by [@frizzynero on X](https://x.com/frizzynero)
 > Credit goes to Skuza and Vodka for the foundation.
 
+- مشروع Whiskey الأصلي: https://github.com/nerofrizzy/Whiskey
 - محرك VODKA المستخدم كأساس: https://github.com/skuza-oss/vodka/releases/tag/v0.7.0
 - طبقة الفريم جين مبنية على OptiScaler (GPL-3.0، انظر `licenses/OptiScaler-LICENSE.txt`) — انظر [NOTICE](NOTICE.md).
+- قائمة المساهمين الأصليين الكاملة (Darner وVI-Ultrawide وGIMZZY وغيرهم) موثقة في `docs/UPSTREAM-README-whiskey-0.1.1.md` بمجلد نشر السورس، ونصوص تراخيصهم بمجلد `licenses`.
 
 Whiskey وتعديلات Absolut جميعهما بترخيص **GPL-3.0-or-later** (راجع [LICENSE](LICENSE) — نصه الكامل بلا أي تعديل).
 
