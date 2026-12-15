@@ -1,5 +1,11 @@
 # Absolut changelog
 
+## 1.0.1
+
+- **Map drag calibrated**: left-click drag now pans the pause map with the hand at ~1:1 (measured live on this build). The ray-cast delta panned ~0px at Darner's scale and the raw pixel delta overshot ~3x, so drag uses the scaled pixel delta; the map stays where you leave it after release.
+- **Edge pan removed**: pushing the mouse to a map edge no longer keeps the camera travelling. The map only moves while you drag with the left (or middle) button.
+- **Mods & arabization stay external**: Absolut ships no built-in mod menu or arabization. Install Oden / the arabization with their own installers into this port folder (see README); verified live that they coexist with the built-in frame generation.
+
 ## 1.0.0
 
 - **Frame generation fixed on RTX 20/30 cards**: the installer now enables true dynamic MFG (`[XeFG] DynamicMFG=true`) with your chosen multiplier as the ceiling. Previous builds wrote the DynamicMFG keys to the wrong section (silently ignored) and used `auto` values that resolve to the defaults (2x / dynamic off), so FG never came up at high multipliers on those cards. GTX cards keep the FSR FG route.

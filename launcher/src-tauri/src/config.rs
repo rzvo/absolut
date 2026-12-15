@@ -465,12 +465,37 @@ pub fn migrate_core_exe(paths: &mut Paths, beside: Option<&Path>) -> bool {
     // shipped rename over an existing folder). A saved 9yyv.exe or
     // whiskey.exe that no longer exists adopts absolut.exe, then
     // stella.exe.
+    // Absolut fork: adopting absolut.exe also repoints legacy data/cache
+    // dirs (app.whiskey.launcher & friends) at app.absolut.launcher, so a
+    // folder reused from an older port stops bound to the old port's data.
+    fn repoint_legacy_dirs(paths: &mut Paths) {
+        for slot in [&mut paths.data_dir, &mut paths.cache_dir] {
+            let parts: Vec<std::ffi::OsString> = slot
+                .components()
+                .map(|c| match c {
+                    std::path::Component::Normal(s)
+                        if matches!(
+                            s.to_str(),
+                            Some("app.whiskey.launcher" | "app.stella.launcher" | "app.9yyv.launcher")
+                        ) =>
+                    {
+                        std::ffi::OsString::from("app.absolut.launcher")
+                    }
+                    other => other.as_os_str().to_owned(),
+                })
+                .collect();
+            if !parts.is_empty() {
+                *slot = parts.iter().collect();
+            }
+        }
+    }
     if name.as_deref() == Some(ENGINE_EXE_PREV)
         && let Some(parent) = paths.larp_exe.parent()
     {
         let sibling = parent.join(ENGINE_EXE);
         if sibling.is_file() {
             paths.larp_exe = sibling;
+            repoint_legacy_dirs(paths);
             return true;
         }
     }
@@ -480,16 +505,28 @@ pub fn migrate_core_exe(paths: &mut Paths, beside: Option<&Path>) -> bool {
         let sibling = parent.join(ENGINE_EXE);
         if sibling.is_file() {
             paths.larp_exe = sibling;
+            repoint_legacy_dirs(paths);
             return true;
         }
     }
-    if name.as_deref() == Some(ENGINE_EXE_LEGACY) && !paths.larp_exe.is_file()
+    // Absolut fork: a saved whiskey.exe adopts a sibling absolut.exe even
+    // while whiskey.exe still exists (port zip extracted over an old
+    // whiskey folder); stella.exe is the fallback only when whiskey.exe
+    // itself is gone.
+    if name.as_deref() == Some(ENGINE_EXE_LEGACY)
         && let Some(parent) = paths.larp_exe.parent()
     {
-        for cand in [ENGINE_EXE, ENGINE_EXE_PREV] {
-            let sibling = parent.join(cand);
+        let sibling = parent.join(ENGINE_EXE);
+        if sibling.is_file() {
+            paths.larp_exe = sibling;
+            repoint_legacy_dirs(paths);
+            return true;
+        }
+        if !paths.larp_exe.is_file() {
+            let sibling = parent.join(ENGINE_EXE_PREV);
             if sibling.is_file() {
                 paths.larp_exe = sibling;
+                repoint_legacy_dirs(paths);
                 return true;
             }
         }
@@ -605,14 +642,26 @@ mod tests {
         };
         assert!(migrate_core_exe(&mut paths, None));
         assert_eq!(paths.larp_exe, engine);
-        // An existing whiskey.exe is kept, one migration only.
+        // An existing whiskey.exe with absolut.exe beside it (port zip
+        // extracted over an old whiskey folder) adopts absolut.exe too,
+        // and legacy data/cache dirs repoint at app.absolut.launcher.
         let mut paths = Paths {
             larp_exe: dir.path().join(ENGINE_EXE_LEGACY),
             ..Paths::default()
         };
         fs::write(&paths.larp_exe, b"old").unwrap();
-        assert!(!migrate_core_exe(&mut paths, None));
-        assert_eq!(paths.larp_exe, dir.path().join(ENGINE_EXE_LEGACY));
+        paths.data_dir = dir.path().join("app.whiskey.launcher").join("data");
+        paths.cache_dir = dir.path().join("app.whiskey.launcher").join("cache");
+        assert!(migrate_core_exe(&mut paths, None));
+        assert_eq!(paths.larp_exe, engine);
+        assert_eq!(
+            paths.data_dir,
+            dir.path().join("app.absolut.launcher").join("data")
+        );
+        assert_eq!(
+            paths.cache_dir,
+            dir.path().join("app.absolut.launcher").join("cache")
+        );
         // Beside-the-launcher discovery prefers absolut.exe over whiskey.exe.
         let mut paths = Paths::default();
         assert!(migrate_core_exe(&mut paths, Some(dir.path())));

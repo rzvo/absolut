@@ -1178,7 +1178,6 @@ const FWUI_MGR_SET_TARGET_PROLOGUE: [u8; 8] = [0x41, 0x57, 0x41, 0x56, 0x41, 0x5
 
 static MAP_CAM_AFTER: AtomicUsize = AtomicUsize::new(0);
 static MAP_UPDATE_AFTER: AtomicUsize = AtomicUsize::new(0);
-static LAST_EDGE_PAN_US: AtomicU64 = AtomicU64::new(0);
 static LIVE_MAP_HANDLER: AtomicUsize = AtomicUsize::new(0);
 static LIVE_MAP_CAM: AtomicUsize = AtomicUsize::new(0);
 static LAST_MAP_UPDATE_US: AtomicU64 = AtomicU64::new(0);
@@ -1558,54 +1557,6 @@ fn apply_map_cursor(base: usize, handler: u64, cam: u64) {
                 std::mem::transmute(base + MAP_SET_CURSOR_ACTIVE);
             set_norm(handler, &norm);
             set_active(handler, 1);
-            // Edge pan: with the cursor pushed to a map edge (past it the OS
-            // gives no further moves), keep the camera travelling that way,
-            // as the pad cursor does at the edge. Rate by elapsed time so the
-            // speed does not follow the frame rate.
-            let (ex, ey) = (
-                if norm[0] <= 0.01 {
-                    -1
-                } else if norm[0] >= 0.99 {
-                    1
-                } else {
-                    0
-                },
-                if norm[1] <= 0.01 {
-                    -1
-                } else if norm[1] >= 0.99 {
-                    1
-                } else {
-                    0
-                },
-            );
-            if ex == 0 && ey == 0 {
-                LAST_EDGE_PAN_US.store(0, Ordering::Relaxed);
-            } else {
-                let now = now_us();
-                let last = LAST_EDGE_PAN_US.load(Ordering::Relaxed);
-                let px = if last == 0 {
-                    0
-                } else {
-                    // Absolut: measured too fast at the edge; ~0.7 px/ms.
-                    (((now.saturating_sub(last) / 1000) * 7) / 10).clamp(1, 10) as i32
-                };
-                LAST_EDGE_PAN_US.store(now, Ordering::Relaxed);
-                if px > 0 {
-                    cancel_pan_lerp(cam);
-                    let heading = ((cam + 0x238) as *const f32).read_unaligned();
-                    let zoom = ((cam + 0x314) as *const f32).read_unaligned();
-                    // Negated like the drag delta above (same measured inversion).
-                    let raw = drag_pixels_delta(ex * px, ey * px, heading, zoom);
-                    let delta = [-raw[0], -raw[1]];
-                    if delta.iter().all(|d| d.is_finite()) && delta != [0.0, 0.0] {
-                        let d = Vec4([delta[0], delta[1], 0.0, 0.0]);
-                        let add: unsafe extern "C" fn(u64, *const [f32; 4]) -> u8 =
-                            std::mem::transmute(base + MAP_ADD_TARGET_DELTA);
-                        let _ = add(cam, &d.0);
-                        after_pan_or_zoom(base, handler, cam);
-                    }
-                }
-            }
         }
     });
 }
@@ -1849,11 +1800,14 @@ fn apply_map_inputs(base: usize, handler: u64, cam: u64) {
             if let Some(step) = drag {
                 ensure_map_cursor(base, handler);
                 cancel_pan_lerp(cam);
-                let delta = drag_world_delta(base, cam, step).unwrap_or_else(|| {
-                    let heading = ((cam + 0x238) as *const f32).read_unaligned();
-                    let zoom = ((cam + 0x314) as *const f32).read_unaligned();
-                    drag_pixels_delta(step.dx_px, step.dy_px, heading, zoom)
-                });
+                let heading = ((cam + 0x238) as *const f32).read_unaligned();
+                let zoom = ((cam + 0x314) as *const f32).read_unaligned();
+                let fb = drag_pixels_delta(step.dx_px, step.dy_px, heading, zoom);
+                // Absolut: measured on this build, the ray-cast delta pans
+                // ~0px at Darner's scale while the pixel delta overshoots;
+                // scale it to pan with the hand (calibrated live at city
+                // zoom: 567px hand drag pans ~560px, factor 0.17).
+                let delta = [fb[0] * 0.17, fb[1] * 0.17];
                 // Absolut: measured live on this build, both delta paths pan
                 // opposite the hand (drag right pans left, drag up pans down):
                 // this build's plane/heading signs invert Darner's, so negate.

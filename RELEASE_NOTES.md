@@ -1,18 +1,19 @@
-# Absolut Port v1.0.0
+# Absolut Port v1.0.1
 
-Update release: frame generation on RTX 20/30 cards fixed, map cursor
-follow and drag direction fixed, ultrawide settling fixed, and signed
-auto-update now works with the Absolut publisher key. `v0.1.0` stays up
-as-is.
+Update release: pause-map drag calibrated to follow the hand 1:1, edge pan
+removed. Easiest update:
+open the launcher from 1.0.0 — it banners "update available", one click
+downloads, verifies the signed checksum, replaces itself, and restarts.
+Manual download below works too. `v1.0.0` and `v0.1.0` stay up as-is.
 
 ## Downloads
 
-- **Port (required, complete)**: `absolut-port-v1.0.0.zip` — `absolut-launcher.exe` +
+- **Port (required, complete)**: `absolut-port-v1.0.1.zip` — `absolut-launcher.exe` +
   `absolut.exe` + the frame-generation installer (`absolut-silent.exe`, injected
   automatically on first Play) + runtime folders. One download is all you need:
   unzip fully into one folder, open the launcher, pick your game folder, press
-  Play (Arabic UI: «لعب»). The original standalone 9yyv Frame Generator is
-  unchanged and remains available as-is for the previous port.
+  Play (Arabic UI: «لعب»). The original standalone 9yyv Frame Generator remains
+  available as-is for the previous port.
 - `absolut-win64.zip` — auto-update asset (downloaded by the launcher itself
   via the update banner; not a manual download).
 - `SHA256SUMS.txt` — signed checksum manifest (Absolut publisher signature).
@@ -20,54 +21,30 @@ as-is.
 SHA-256:
 
 ```
-a8d6af2df2684e8a0e9c18500ea14500e198ddd5ce54a243e56ce18dc7143d47  absolut-port-v1.0.0.zip
-ae11f5a4e40ac04f99d767c148180dff3195229dcf23d67753f4a4bbe809b2a0  absolut-win64.zip (auto-update asset)
+cfd53bfd1709859df762db6fa0851708b6427aa408fa92c50a7a559577c2b6b1  absolut-port-v1.0.1.zip
+982a23504da58e09376b850774b9e2f91e3e8373f2cb7ea8d4d22ee7481775be  absolut-win64.zip (auto-update asset)
 ```
 
-## What's fixed in 1.0.0
+## What's fixed in 1.0.1
 
-- **RTX 20/30 frame generation**: the installer now enables true dynamic MFG
-  (`[XeFG] DynamicMFG=true`) with your chosen multiplier as the ceiling.
-  Earlier builds wrote the DynamicMFG keys to the wrong section (silently
-  ignored) and used `auto` values that resolve to 2x / dynamic off, so FG
-  never came up at high multipliers on those cards. GTX cards fall back to
-  FSR FG.
-- **Map cursor and drag direction**: the mouse ring on the pause map now
-  follows the mouse (applied on update exit, after the title's own
-  pad-cursor update), drag follows the hand in the correct direction
-  (right pans right, up pans up — this build's signs inverted both delta
-  paths), and pushing the cursor to a map edge keeps the camera travelling
-  that way.
-- **Ultrawide settling**: the host no longer decides before the VI-Ultrawide
-  patches land and falls back to a listed 16:9 size with black bars.
-  Settling now waits (bounded) for the patcher to write or declare failure,
-  and unsupported builds fail fast with a clear `uw:` log line. If your build
-  is still pillarboxed, check the log: an unsupported game version can be
-  allowed with `ignore_gamever = true` in `ultrawide\uw-options.ini` (every
-  patch byte is still verified first).
-- **First-run injection wait**: fixed frame generation missing on fresh
-  downloads. The silent installer's bootloader exits instantly while its
-  child keeps installing in the background, so the launcher used to start
-  the engine before `dxgi.dll` landed. It now waits for the installer's own
-  completion marker (bounded) before launching.
-- **Streaming pressure**: far streamed textures are no longer thinned when
-  the card is merely over its (non-streamed) target while the streamed pool
-  itself has room and nothing was refused — needless mip swaps that showed
-  as flicker on some cloth/pole/roof materials.
-- **Mods & arabization install location**: loaders (Oden, arabization) must be
-  installed into the Absolut port folder beside `absolut.exe` — native mods go
-  in `mods\` there, and the Oden/arabization installers should get the Absolut
-  folder. Installing only into the game folder does not load, because the host
-  searches its own folder first.
-- **Signed auto-update**: releases are signed with the Absolut publisher key
-  and verified by the launcher before anything is replaced (the 0.1.0 build
-  embedded the upstream publisher key, so it cannot verify Absolut releases —
-  update to 1.0.0 manually once; verification works normally from 1.0.0 on).
-- Also includes everything from 0.1.0: map wheel zoom/drag, the redesigned
-  F10 menu, DLAA on Series S, Reflex 2 Frame Warp, the 8 GB VRAM guidance
-  (2x ceiling), and the silent Stop sweep.
+- **Map drag calibrated**: left-click drag on the pause map now pans with
+  the hand at ~1:1 and the map stays where you leave it. Measured live on
+  this build: the ray-cast delta panned ~0px at the inherited scale while
+  the raw pixel delta overshot ~3x, so drag uses the scaled pixel delta
+  (567px hand drag -> ~560px pan at city zoom).
+- **Edge pan removed**: pushing the mouse to a map edge no longer keeps
+  the camera travelling. The map only moves while you drag with the left
+  (or middle) button.
+- **Mods & arabization stay external**: Absolut ships no built-in mod menu
+  or arabization — install Oden / the arabization with their own
+  installers into this port folder (see README). Verified live that they
+  coexist with the built-in frame generation (FG active with the Oden and
+  arabic loaders present). The 9yyv Generate tool (separate download)
+  recognizes `absolut.exe` natively and leaves `absolut-fg\` untouched.
+- Also includes everything from 1.0.0: RTX 20/30 dynamic FG fix, map
+  cursor follow, ultrawide settling, first-run injection wait, streaming
+  pressure fix, and signed auto-update.
 
 ## Credits
 
-Built on the Vodka lineage — foundation credit to Skuza and Vodka.
 Frame-generation layer built on OptiScaler (GPL-3.0). See `NOTICE.md`.
