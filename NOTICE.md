@@ -1,16 +1,15 @@
 # NOTICE — Absolut Port v0.1.0
 
-## حقوق الأساس الأصلي (Whiskey)
+## حقوق الأساس الأصلي (Vodka)
 
-Whiskey v0.1.1 © أصحابها الأصليون:
+الأساس الأصلي © أصحابه:
 
-- Created by [@frizzynero on X](https://x.com/frizzynero)
 - Credit goes to Skuza and Vodka for the foundation.
 
-المشروع الأصلي: https://github.com/nerofrizzy/Whiskey (محرك VODKA v0.7.0 كأساس).
-هذه الاعتمادات مرجعية للمشروع الأصلي وليست تعليمات تنزيل لهذه الحزمة.
+الأساس: محرك VODKA v0.7.0 (https://github.com/skuza-oss/vodka/releases/tag/v0.7.0).
+هذه الاعتمادات مرجعية للأساس وليست تعليمات تنزيل لهذه الحزمة.
 
-Whiskey مرخّص تحت GPL-3.0-or-later — النص الكامل بملف [LICENSE](LICENSE) المرفق دون أي تعديل.
+الأساس مرخّص تحت GPL-3.0-or-later — النص الكامل بملف [LICENSE](LICENSE) المرفق دون أي تعديل.
 
 ## حقوق تعديلات Absolut
 
@@ -28,13 +27,8 @@ Whiskey مرخّص تحت GPL-3.0-or-later — النص الكامل بملف [L
 ## مساهمون أصليون إضافيون
 
 قائمة الاعتمادات الكاملة للأساس (منهم Darner ‏— ربط الماوس/الكيبورد وهوكات
-الخريطة والقوائم، VI-Ultrawide، وGIMZZY، وOceanDrive، وlarpcity/larp،
-وVIctory، وXCL) موثقة في `docs/UPSTREAM-README-whiskey-0.1.1.md` بمجلد نشر
-السورس، ونصوص تراخيص الطرف الثالث بمجلد `licenses`.
-
-## التعريب
-
-Arabic localization by Meerab Team. © 2026 Meerab Team — All rights reserved.
+الخريطة والقوائم، VI-Ultrawide، وOceanDrive، وlarpcity/larp،
+وVIctory، وXCL) موثقة بنصوص الترخيص والاعتمادات بمجلد `licenses` بالسورس.
 
 ## التواصل
 

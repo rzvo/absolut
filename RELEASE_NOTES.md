@@ -1,27 +1,27 @@
 # Absolut Port v0.1.0
 
-First Absolut release: an Arabic RTL port of Whiskey v0.1.1 with the Absolut
-(dark + Absolut blue) identity, the Gimzzy-style F10 menu, and working mouse
+First Absolut release: an Arabic RTL port built on the Vodka lineage, with the Absolut
+(dark + Absolut blue) identity, the redesigned F10 menu, and working mouse
 control everywhere.
 
 ## Downloads
 
 - **Port (required, complete)**: `absolut-port-v0.1.0.zip` — `absolut-launcher.exe` +
   `absolut.exe` + the frame-generation installer (`absolut-silent.exe`, injected
-  automatically on first Play) + runtime folders. Unzip fully into one folder,
-  open the launcher, pick your game folder, press Play (Arabic UI: «لعب»).
+  automatically on first Play) + runtime folders. One download is all you need:
+  unzip fully into one folder, open the launcher, pick your game folder, press
+  Play (Arabic UI: «لعب»). The original standalone 9yyv Frame Generator is
+  unchanged and remains available as-is for the previous port.
 - `absolut-win64.zip` — auto-update asset (downloaded by the launcher itself
   via the update banner; not a manual download).
 - `SHA256SUMS.txt` — checksums for the assets above.
 
-The original standalone 9yyv Frame Generator is unchanged and remains
-available as-is for the previous port.
-
 SHA-256:
 
 ```
-6253a305fc3115ee5dd6e3110a282f4532051c68d1ef81d3b9b26bbede87cab5  absolut-port-v0.1.0.zip
-7728b67d77182135729d57f524dfe22e49e541356e700d9b7eda500c3cb0471b  absolut-win64.zip (auto-update asset)
+4c63f03e3878e9a877407ccab54e95daac382890b7dd01428d8c5caad27ebe68  absolut-port-v0.1.0.zip
+83e1b24b930b4b2a0840f0122634bdc361dba9ebbb75039b3abcc7ccc22a0f53  absolut-win64.zip (auto-update asset)
+77fcb12ed37d8994010ad89cf5c39d5b85e5703c2d9452a26f23cf0f22b97435  Absolut Generate.exe
 ```
 
 ## Highlights
@@ -38,21 +38,20 @@ SHA-256:
 - **Reflex 2 Frame Warp**: `nvngx_latewarp.dll` (v310.7.0, from THE FINALS
   via Steam) ships in `streamline/`; enable it in F10 → Picture. Off by
   default (experimental) and measured working ("Reflex 2 ready" in F9).
+- **RTX 20/30 frame generation**: the installer mirrors the proven dynamic
+  DLSS-G configuration (`InterpolationCount=auto`, `DynamicMFG=auto`);
+  GTX cards fall back to FSR FG.
 - **Updates**: the launcher checks for a new release at startup and shows a
   banner; Update downloads `absolut-win64.zip`, verifies its SHA-256, and
   restarts. Your settings and saves are preserved. Stop now also closes
-  the game after an in-game Restart Game.
+  the game after an in-game Restart Game, with no console flashes.
 - **8 GB cards**: frame generation above 2x saturates VRAM (black flicker on
   logos/foliage, `eWarnOutOfVRAM` warnings) — measured on an RTX 4060;
   2x is the safe ceiling there.
-- **RTX 20/30 cards**: the installer now mirrors the proven dynamic DLSS-G
-  configuration (`InterpolationCount=auto`, `DynamicMFG=auto`) instead of a
-  fixed count; GTX cards fall back to FSR FG.
 - Frame-rate cap up to 240, optional intro skip (off by default), nominal
   VRAM display (8GB/12GB…).
 
 ## Credits
 
-Based on Whiskey v0.1.1 by [@frizzynero](https://x.com/frizzynero); foundation
-credit to Skuza and Vodka. Frame-generation layer built on OptiScaler
-(GPL-3.0). Arabic localization by Meerab Team. See `NOTICE.md`.
+Built on the Vodka lineage — foundation credit to Skuza and Vodka.
+Frame-generation layer built on OptiScaler (GPL-3.0). See `NOTICE.md`.

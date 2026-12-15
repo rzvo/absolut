@@ -320,9 +320,50 @@ fn open_logs(state: State<'_, Launcher>) -> Reply<()> {
 }
 
 /// The build's identity (`build.rs`), kept in the executable as
-/// `WHISKEY-BUILD-ID:<id>;` for scripts/build-release.ps1 to check.
+/// `ABSOLUT-BUILD-ID:<id>;` for scripts/build-release.ps1 to check.
 #[used]
-static BUILD_ID: &str = concat!("WHISKEY-BUILD-ID:", env!("WHISKEY_BUILD_ID"), ";");
+static BUILD_ID: &str = concat!("ABSOLUT-BUILD-ID:", env!("ABSOLUT_BUILD_ID"), ";");
+
+/// Absolut fork: one-time Roaming migration for the renamed bundle id.
+/// When the new config dir has no config yet but the previous
+/// port's `app.whiskey.launcher` dir does, carry its config and data
+/// (settings, saves) over and repoint the stored absolute paths;
+/// caches and webview data regenerate on their own.
+fn migrate_legacy_roaming(base: &Path) {
+    if base.join("launcher-config.json").is_file() {
+        return;
+    }
+    let Some(parent) = base.parent() else { return };
+    let legacy = parent.join("app.whiskey.launcher");
+    if !legacy.join("launcher-config.json").is_file() {
+        return;
+    }
+    fn copy_dir_all(src: &Path, dst: &Path) -> std::io::Result<()> {
+        fs::create_dir_all(dst)?;
+        for entry in fs::read_dir(src)? {
+            let entry = entry?;
+            let target = dst.join(entry.file_name());
+            if entry.file_type()?.is_dir() {
+                copy_dir_all(&entry.path(), &target)?;
+            } else {
+                fs::copy(entry.path(), &target)?;
+            }
+        }
+        Ok(())
+    }
+    let _ = fs::create_dir_all(base);
+    let _ = fs::copy(
+        legacy.join("launcher-config.json"),
+        base.join("launcher-config.json"),
+    );
+    let _ = copy_dir_all(&legacy.join("data"), &base.join("data"));
+    if let Ok(text) = fs::read_to_string(base.join("launcher-config.json")) {
+        let patched = text.replace("app.whiskey.launcher", "app.absolut.launcher");
+        if patched != text {
+            let _ = fs::write(base.join("launcher-config.json"), patched);
+        }
+    }
+}
 
 fn main() {
     std::hint::black_box(BUILD_ID);
@@ -335,13 +376,18 @@ fn main() {
                 .ok()
                 .and_then(|exe| exe.parent().map(Path::to_owned))
                 .filter(|dir| dir.join("launcher-config.json").is_file());
+            let mut from_app_config = false;
             let base = if let Some(dir) = portable {
                 dir
             } else if user_data.is_dir() {
                 user_data.join("absolut-launcher")
             } else {
+                from_app_config = true;
                 app.path().app_config_dir()?
             };
+            if from_app_config {
+                migrate_legacy_roaming(&base);
+            }
             let webview_data = base.join("webview");
             fs::create_dir_all(&webview_data)?;
             app.manage(Launcher {

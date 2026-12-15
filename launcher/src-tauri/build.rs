@@ -40,9 +40,9 @@ fn emit_shipped_shaders() {
 fn main() {
     println!("cargo:rerun-if-changed=icons/icon.ico");
     // Release identity checked by scripts/build-release.ps1 (see apps/larp/build.rs).
-    println!("cargo:rerun-if-env-changed=WHISKEY_BUILD_ID");
-    let id = env::var("WHISKEY_BUILD_ID").ok().filter(|v| !v.is_empty());
-    println!("cargo:rustc-env=WHISKEY_BUILD_ID={}", id.as_deref().unwrap_or("dev"));
+    println!("cargo:rerun-if-env-changed=ABSOLUT_BUILD_ID");
+    let id = env::var("ABSOLUT_BUILD_ID").ok().filter(|v| !v.is_empty());
+    println!("cargo:rustc-env=ABSOLUT_BUILD_ID={}", id.as_deref().unwrap_or("dev"));
     println!("cargo:rerun-if-env-changed=WHISKEY_UPDATE_REPO");
     println!("cargo:rerun-if-env-changed=GITHUB_REPOSITORY");
     let repo = ["WHISKEY_UPDATE_REPO", "GITHUB_REPOSITORY"]

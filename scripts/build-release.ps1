@@ -59,10 +59,10 @@ function Find-Dxc {
     throw 'DXC could not be found. Install the Windows or Vulkan SDK, or set DXC to dxc.exe.'
 }
 
-# The build IDs (`WHISKEY-BUILD-ID:<commit12>-<yyyyMMddHHmmss>;`) found in an executable's bytes.
+# The build IDs (`ABSOLUT-BUILD-ID:<commit12>-<yyyyMMddHHmmss>;`) found in an executable's bytes.
 function Get-BuildIds([byte[]]$Bytes) {
     $text = [Text.Encoding]::GetEncoding(28591).GetString($Bytes)
-    @([regex]::Matches($text, 'WHISKEY-BUILD-ID:([0-9a-f]{12}-\d{14});') | ForEach-Object { $_.Groups[1].Value } |
+    @([regex]::Matches($text, 'ABSOLUT-BUILD-ID:([0-9a-f]{12}-\d{14});') | ForEach-Object { $_.Groups[1].Value } |
         Select-Object -Unique)
 }
 
@@ -186,7 +186,7 @@ if ($SkipBuild) {
         CARGO_TARGET_DIR = $TargetDir
         CARGO_PROFILE_RELEASE_LTO = 'fat'
         CARGO_PROFILE_RELEASE_CODEGEN_UNITS = '1'
-        WHISKEY_BUILD_ID = $buildId
+        ABSOLUT_BUILD_ID = $buildId
     } { cargo build --release --locked -p larp --target $targetTriple }
 
     # Only use this fork's origin. A local checkout without a feed stays offline.
@@ -210,7 +210,7 @@ if ($SkipBuild) {
         CARGO_PROFILE_RELEASE_DEBUG = '0'
         CARGO_TARGET_DIR = $launcherTargetDir
         WHISKEY_UPDATE_REPO = $updateRepo
-        WHISKEY_BUILD_ID = $buildId
+        ABSOLUT_BUILD_ID = $buildId
     } { cargo build --release --locked }
 }
 

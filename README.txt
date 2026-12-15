@@ -1,4 +1,4 @@
-Absolut Port v0.1.0 — بورت Whiskey الخاص
+Absolut Port v0.1.0 — بورت Vodka العربي
 ====================================
 
 بورت واحد باسم Absolut: لانشر عربي + محرك Absolut + فريم جين Absolut مدمج بالحزمة.
@@ -45,7 +45,7 @@ Absolut Port v0.1.0 — بورت Whiskey الخاص
 
 التعريب العربي:
 --------------
-التعريب ما يُرفق بهذي الحزمة؛ يثبّته المستخدم منفصلًا بمثبت معراب الرسمي
+التعريب ما يُرفق بهذي الحزمة؛ يثبّته المستخدم منفصلًا بمثبّته الرسمي
 (أو من حزمة أداة Absolut المستقلة اللي تحتويه) باتباع خطواته الرسمية واختيار مجلد اللعبة.
 
 التحديث:
@@ -75,11 +75,9 @@ Absolut Port v0.1.0 — بورت Whiskey الخاص
 الاعتمادات والترخيص:
 --------------------
 حقوق تعديلات وواجهة وحقن Absolut © 2026 rzvo (Absolut).
-Whiskey 0.1.1 — من @frizzynero على X، والفضل للأساس إلى Skuza وVodka.
-Whiskey وتعديلات Absolut مرخّصة تحت GPL-3.0-or-later (انظر ملف LICENSE المرفق ونص NOTICE).
+الأساس: سلسلة Vodka — الفضل للأساس إلى Skuza وVodka.
+الأساس وتعديلات Absolut مرخّصة تحت GPL-3.0-or-later (انظر ملف LICENSE المرفق ونص NOTICE).
 طبقة الفريم جين مبنية على OptiScaler بترخيص GPL-3.0 (انظر licenses/OptiScaler-LICENSE.txt).
-
-Arabic localization by Meerab Team. © 2026 Meerab Team — All rights reserved.
 
 التواصل:
 -------

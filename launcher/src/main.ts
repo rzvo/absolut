@@ -2208,7 +2208,7 @@ function drawSettingsTabContent(): void {
               <div class="setting-label-row">
                 <span class="setting-label">ملف شيدر درايفر NVIDIA</span>
               </div>
-              <p class="setting-desc">يطبق تعديلات ملف درايفر NVIDIA عبر <code>whiskey nvprofile</code> (may ask for admin rights).</p>
+              <p class="setting-desc">يطبق تعديلات ملف درايفر NVIDIA عبر <code>absolut nv-profile</code> (قد يطلب صلاحيات مسؤول).</p>
             </div>
             <div class="setting-control-cell">
               <button type="button" class="btn sm" data-process="profile">${icons.spark}<span>تطبيق ملف NVIDIA</span></button>

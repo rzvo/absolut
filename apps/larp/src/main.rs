@@ -71,9 +71,9 @@ fn tune_allocator() {
 }
 
 /// The build's identity (`build.rs` `build_id`), kept in the executable as
-/// `WHISKEY-BUILD-ID:<id>;` for the release script to check and logged at start.
+/// `ABSOLUT-BUILD-ID:<id>;` for the release script to check and logged at start.
 #[used]
-static BUILD_ID: &str = concat!("WHISKEY-BUILD-ID:", env!("WHISKEY_BUILD_ID"), ";");
+static BUILD_ID: &str = concat!("ABSOLUT-BUILD-ID:", env!("ABSOLUT_BUILD_ID"), ";");
 
 #[derive(Parser)]
 #[command(
