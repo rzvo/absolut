@@ -98,13 +98,10 @@ cargo build --release -p larp
 
 هذه الحزمة مشتقة من Whiskey v0.1.1 — الاعتمادات التالية مرجعية للمشروع الأصلي وليست تعليمات تنزيل لهذه الحزمة:
 
-> Created by [@frizzynero on X](https://x.com/frizzynero)
 > Credit goes to Skuza and Vodka for the foundation.
 
-- مشروع Whiskey الأصلي: https://github.com/nerofrizzy/Whiskey
 - محرك VODKA المستخدم كأساس: https://github.com/skuza-oss/vodka/releases/tag/v0.7.0
 - طبقة الفريم جين مبنية على OptiScaler (GPL-3.0، انظر `licenses/OptiScaler-LICENSE.txt`) — انظر [NOTICE](NOTICE.md).
-- قائمة المساهمين الأصليين الكاملة (Darner وVI-Ultrawide وGIMZZY وغيرهم) موثقة في `docs/UPSTREAM-README-whiskey-0.1.1.md` بمجلد نشر السورس، ونصوص تراخيصهم بمجلد `licenses`.
 
 Whiskey وتعديلات Absolut جميعهما بترخيص **GPL-3.0-or-later** (راجع [LICENSE](LICENSE) — نصه الكامل بلا أي تعديل).
 
