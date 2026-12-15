@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Absolut",
+  "version": "0.1.0",
+  "identifier": "app.whiskey.launcher",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "create": false,
+      "title": "Absolut",
+      "decorations": false,
+      "resizable": false,
+      "width": 1040,
+      "height": 700,
+      "minWidth": 1040,
+      "minHeight": 700,
+      "maxWidth": 1040,
+      "maxHeight": 700,
+      "backgroundColor": "#000000"
+    }],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}

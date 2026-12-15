@@ -1,0 +1,54 @@
+# Absolut Port v0.1.0
+
+First Absolut release: an Arabic RTL port of Whiskey v0.1.1 with the Absolut
+(dark + Absolut blue) identity, the Gimzzy-style F10 menu, and working mouse
+control everywhere.
+
+## Downloads
+
+- **Port (required)**: `absolut-port-v0.1.0.zip` — `absolut-launcher.exe` +
+  `absolut.exe` + runtime folders. Unzip fully into one folder, open the
+  launcher, pick your game folder, press Play (Arabic UI: «لعب»).
+- **Frame generation (separate, optional)**: `Absolut Generate.exe` — run it
+  once in the port folder to inject the Absolut Frame Generator payload
+  beside `absolut.exe`. The original standalone 9yyv Frame Generator is
+  unchanged and remains available as-is for the previous port.
+- `SHA256SUMS.txt` — checksums for both files below.
+
+SHA-256:
+
+```
+8ee314d03b29c595b7aaa53c752ed98fb03feb3a9332532fdb221f87cf4bb325  absolut-port-v0.1.0.zip
+8c6eea97ebb4bfd2d0ca43aa2334fd10cf571fcc0593ed7300ed6a9d194f58d8  absolut-win64.zip (auto-update asset)
+63d79efb3acdb0e1de47d4e91a00dfa01b4a9167d106c796103a9b6ac192627b  Absolut Generate.exe
+```
+
+## Highlights
+
+- **Map mouse fixed**: wheel zooms and drag pans the pause/full map through
+  the game's own map camera (two build-specific blockers found and fixed).
+- **F10 redesign**: floating panel at ~92% of the screen, title row with a
+  centered Restart Game pill, Picture/Untested/Controls pill tabs
+  (Left/Right + Enter, or click), Absolut-blue identity shared with F9 —
+  the two panels sit side by side without overlapping.
+- **DLAA on Series S too**: the launcher no longer hides Native/DLAA on
+  Series S; the engine still gates it on enlarged render pools and falls
+  back to Quality when they are not ready.
+- **Reflex 2 Frame Warp**: `nvngx_latewarp.dll` (v310.7.0, from THE FINALS
+  via Steam) ships in `streamline/`; enable it in F10 → Picture. Off by
+  default (experimental) and measured working ("Reflex 2 ready" in F9).
+- **Updates**: the launcher checks for a new release at startup and shows a
+  banner; Update downloads `absolut-win64.zip`, verifies its SHA-256, and
+  restarts. Your settings and saves are preserved. Stop now also closes
+  the game after an in-game Restart Game.
+- **8 GB cards**: frame generation above 2x saturates VRAM (black flicker on
+  logos/foliage, `eWarnOutOfVRAM` warnings) — measured on an RTX 4060;
+  2x is the safe ceiling there.
+- Frame-rate cap up to 240, optional intro skip (off by default), nominal
+  VRAM display (8GB/12GB…).
+
+## Credits
+
+Based on Whiskey v0.1.1 by [@frizzynero](https://x.com/frizzynero); foundation
+credit to Skuza and Vodka. Frame-generation layer built on OptiScaler
+(GPL-3.0). Arabic localization by Meerab Team. See `NOTICE.md`.
