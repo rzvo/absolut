@@ -20,7 +20,7 @@ SHA-256:
 ```
 2edfc558fd4d5cd8ede3eeb8fda044aa8c9477b82c0462b33a247f2bbbe3f5fb  absolut-port-v0.1.0.zip
 7728b67d77182135729d57f524dfe22e49e541356e700d9b7eda500c3cb0471b  absolut-win64.zip (auto-update asset)
-63d79efb3acdb0e1de47d4e91a00dfa01b4a9167d106c796103a9b6ac192627b  Absolut Generate.exe
+77fcb12ed37d8994010ad89cf5c39d5b85e5703c2d9452a26f23cf0f22b97435  Absolut Generate.exe
 ```
 
 ## Highlights
@@ -44,6 +44,9 @@ SHA-256:
 - **8 GB cards**: frame generation above 2x saturates VRAM (black flicker on
   logos/foliage, `eWarnOutOfVRAM` warnings) — measured on an RTX 4060;
   2x is the safe ceiling there.
+- **RTX 20/30 cards**: the installer now mirrors the proven dynamic DLSS-G
+  configuration (`InterpolationCount=auto`, `DynamicMFG=auto`) instead of a
+  fixed count; GTX cards fall back to FSR FG.
 - Frame-rate cap up to 240, optional intro skip (off by default), nominal
   VRAM display (8GB/12GB…).
 
