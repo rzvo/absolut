@@ -1530,8 +1530,14 @@ unsafe extern "C" fn map_update_returned(_rax: u64, slot: *mut u64) {
 /// The cursor follow half of [`apply_map_inputs`], at update exit (see
 /// `map_update_returned`).
 fn apply_map_cursor(base: usize, handler: u64, cam: u64) {
-    if ui_mode() != UiMode::Map || !mm::map_cursor_active() || !MAP_HELPERS_OK.load(Ordering::Relaxed) {
+    // A held drag counts as following even if pad activity yielded the flag:
+    // otherwise the title re-centres the ring mid-drag (measured live).
+    let follow = mm::map_cursor_active() || mm::map_drag_held();
+    if ui_mode() != UiMode::Map || !follow || !MAP_HELPERS_OK.load(Ordering::Relaxed) {
         return;
+    }
+    if mm::map_drag_held() {
+        mm::set_map_cursor_active(true);
     }
     // Opening: what is queued waits, as at entry.
     // SAFETY: a live camera (checked by the caller).
@@ -1580,7 +1586,8 @@ fn apply_map_cursor(base: usize, handler: u64, cam: u64) {
                 let px = if last == 0 {
                     0
                 } else {
-                    ((now.saturating_sub(last) / 1000) * 2).clamp(2, 24) as i32
+                    // Absolut: measured too fast at the edge; ~0.7 px/ms.
+                    (((now.saturating_sub(last) / 1000) * 7) / 10).clamp(1, 10) as i32
                 };
                 LAST_EDGE_PAN_US.store(now, Ordering::Relaxed);
                 if px > 0 {
@@ -1633,7 +1640,7 @@ unsafe extern "C" fn map_unbound(regs: *mut Regs) {
 /// The map re-centres its cursor (`call MAP_SET_CURSOR_NORM` at
 /// `0x142323392`): to the mouse's, while the mouse has the map.
 unsafe extern "C" fn map_center_cursor_before(regs: *mut Regs) {
-    if ui_mode() != UiMode::Map || !mm::map_cursor_active() {
+    if ui_mode() != UiMode::Map || !(mm::map_cursor_active() || mm::map_drag_held()) {
         return;
     }
     // SAFETY: `callhook`'s saved registers.

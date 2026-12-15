@@ -436,7 +436,12 @@ impl Pressure {
         // there: much of its use is no streamed texture's (the runtime's,
         // the title's targets and geometry), and thinning the near ones for
         // it would leave them blurred for good. Refusals raise to the top.
-        let card_pressed = s.card_over && self.level < CARD_OVER_MOST;
+        // Absolut fork: card_over alone (pool well under budget, zero
+        // refusals — measured live on an 8 GB card at 2.5 GB of a 4 GB pool)
+        // thinned far textures for nothing and pinned the level there,
+        // swapping mips needlessly (visible flicker). It now counts only
+        // with the pool itself near-full; refusals still raise at once.
+        let card_pressed = s.card_over && s.pool_milli >= 900 && self.level < CARD_OVER_MOST;
         let pressed = s.refused > 0 || card_pressed;
         if pressed {
             self.calm = 0;
@@ -452,8 +457,11 @@ impl Pressure {
             return None;
         }
         self.hot = 0;
-        if s.pool_milli >= 900 || (s.card_over && self.level <= CARD_OVER_MOST) {
-            // Full but taking what it asks: hold.
+        if s.pool_milli >= 900 {
+            // Full but taking what it asks: hold. (Absolut fork: card_over
+            // alone no longer holds either — a pool with room lowers even
+            // while other pools keep the card past its target, and refusals
+            // re-raise within frames if the room was needed.)
             self.calm = 0;
             return None;
         }
@@ -971,14 +979,30 @@ mod tests {
         );
         assert_eq!(run(&mut p, CALM, LOWER_FRAMES - 1), Vec::<u32>::new());
         assert_eq!(run(&mut p, CALM, 1), [3]);
-        // The card past its target presses as refusals do.
+        // The card past its target presses as refusals do, but only with
+        // the pool itself near-full (Absolut fork): card_over alone at a
+        // half-empty pool (measured live: 2.5 GB of a 4 GB pool, zero
+        // refusals) must not thin anything.
         let mut q = Pressure::default();
-        assert_eq!(
+        assert!(
             run(
                 &mut q,
                 Sample {
                     refused: 0,
                     pool_milli: 500,
+                    card_over: true
+                },
+                1000
+            )
+            .is_empty()
+        );
+        assert_eq!(q.level, 0);
+        assert_eq!(
+            run(
+                &mut q,
+                Sample {
+                    refused: 0,
+                    pool_milli: 950,
                     card_over: true
                 },
                 RAISE_FRAMES

@@ -102,9 +102,23 @@ fn clear_map_inputs() {
     *lock(&DRAG) = None;
 }
 
+/// A map drag is in progress (left or middle button held on the map).
+/// Absolut fork: while held, the mouse keeps the map cursor (see
+/// [`on_pad_activity`]) and the follow/re-centre hooks treat it as following.
+pub fn map_drag_held() -> bool {
+    let ui = lock(&UI);
+    ui.lmb.down || ui.mmb.down
+}
+
 /// Real host gamepad input arrived: yield the map cursor back to the controller
 /// immediately so a resting Windows cursor never blocks gamepad map navigation.
+/// Absolut fork: never while a mouse drag is held — pad drift/activity during
+/// a drag used to clear the follow state mid-drag, so the title re-centred
+/// its ring to the middle of the map under the user's hand.
 pub(crate) fn on_pad_activity() {
+    if map_drag_held() {
+        return;
+    }
     let was_cursor = MAP_CURSOR_ACTIVE.swap(false, Ordering::Relaxed);
     let had_wheel = ZOOM_WHEEL.swap(0, Ordering::Relaxed) != 0;
     if !was_cursor && !had_wheel {

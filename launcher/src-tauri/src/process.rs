@@ -17,6 +17,18 @@ use crate::{
     settings::{self, DEFAULT, SETTINGS, Values},
 };
 
+/// Absolut «وضع الفخامة» (smooth mode): one-launch deep tune sent by the
+/// frontend (vendor + detected VRAM class). Applied only to that launch's
+/// environment and injection sync — never written to config or settings.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SmoothPreset {
+    pub fg: String,
+    pub upscaler: String,
+    pub scale: String,
+    pub vram_gb: u32,
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Kind {
@@ -283,7 +295,7 @@ fn is_managed_larp_env(upper_name: &str) -> bool {
             .any(|key| key.eq_ignore_ascii_case(upper_name))
 }
 
-fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> {
+fn prepare_command(config: &Config, root: &Path, kind: Kind, preset: Option<&SmoothPreset>) -> Result<Command> {
     let paths = &config.paths;
     ensure!(
         !config::is_launcher_exe(&paths.larp_exe),
@@ -474,15 +486,40 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
     if let Some(cap) = launch.dstorage_cache_gb {
         child.env("LARP_DSTORAGE_CACHE_GB", cap.to_string());
     }
+    if let Some(preset) = preset {
+        // وضع الفخامة: deep one-launch tune (nothing saved): no hardware RT,
+        // upscaler at Quality scale, light sharpening, +0.5 mip bias (less
+        // shimmer on foliage/poles), larger decode cache headroom, and no
+        // tearing for stable pacing. Budgets below apply on small cards.
+        child.env("LARP_RT", "off");
+        if !preset.upscaler.is_empty() {
+            child.env("LARP_UPSCALER", &preset.upscaler);
+        }
+        if !preset.scale.is_empty() {
+            child.env("LARP_UPSCALER_SCALE", &preset.scale);
+        }
+        child
+            .env("LARP_SHARPENING", "0.3")
+            .env("LARP_MIP_BIAS", "0.5")
+            .env("LARP_DSTORAGE_CACHE_GB", "16")
+            .env("LARP_NO_TEARING", "1");
+    }
 
     child
         .arg("run")
         .arg(paths.game_dir.join(GAME_EXE))
         .arg("--execute")
         .args(["--console", &launch.console]);
+    // وضع الفخامة on a small card caps both budgets for this launch only.
+    let small_card = preset.is_some_and(|p| p.vram_gb > 0 && p.vram_gb <= 9);
+    let (stream_budget, card_budget) = if small_card {
+        (Some(4096), Some(6500))
+    } else {
+        (launch.stream_budget, launch.card_budget)
+    };
     for (flag, value) in [
-        ("--stream-budget", launch.stream_budget),
-        ("--card-budget", launch.card_budget),
+        ("--stream-budget", stream_budget),
+        ("--card-budget", card_budget),
     ] {
         if let Some(value) = value {
             child.arg(flag).arg(value.to_string());
@@ -584,7 +621,7 @@ impl Output {
 /// counts only once the payload folder carries the Absolut name). Any
 /// failure is only noted in the log — gameplay must never be blocked by
 /// the auto-inject step.
-fn ensure_absolut_injected(config: &config::Config, root: &Path, output: &mut Output) {
+fn ensure_absolut_injected(config: &config::Config, root: &Path, output: &mut Output, preset: Option<&SmoothPreset>) {
     let dxgi = root.join("dxgi.dll");
     let marker = root.join(".absolut-injected");
     let legacy_marker = root.join(".stella-injected");
@@ -629,7 +666,14 @@ fn ensure_absolut_injected(config: &config::Config, root: &Path, output: &mut Ou
         .unwrap_or_else(|| root.join(ENGINE_EXE));
     // The launcher's own frame-generation choices ARE the Absolut choices: pass
     // them through so the injected payload matches what the user picked here.
-    let saved = crate::settings::load(&config.paths.data_dir).unwrap_or_default();
+    let mut saved = crate::settings::load(&config.paths.data_dir).unwrap_or_default();
+    if let Some(preset) = preset {
+        // وضع الفخامة: this launch's FG/upscaler only; the saved file is untouched.
+        saved.insert("frame_generation".into(), preset.fg.clone());
+        if !preset.upscaler.is_empty() {
+            saved.insert("upscaler".into(), preset.upscaler.clone());
+        }
+    }
     let mut command = Command::new(&installer);
     command.arg("--silent-install-whiskey").arg(&target);
     for (flag, key) in [
@@ -749,13 +793,14 @@ impl Runner {
         config: Config,
         kind: Kind,
         changes: Values,
+        preset: Option<SmoothPreset>,
     ) -> Result<()> {
         let mut active = self.active.lock().unwrap();
         ensure!(active.kind.is_none(), "An operation is already running");
         config.validate()?;
         let root = runtime_dir(&config.paths.larp_exe)?;
-        let first = prepare_command(&config, &root, kind)?;
-        if kind == Kind::Play {
+        let first = prepare_command(&config, &root, kind, preset.as_ref())?;
+        if kind == Kind::Play && preset.is_none() {
             settings::save(&config.paths.data_dir, &changes)?;
         }
         let logs = base.join("logs");
@@ -790,7 +835,7 @@ impl Runner {
                 kind.label(),
                 config.paths.larp_exe.display()
             ));
-            let result = runner.run(first, &config, &root, &mut output);
+            let result = runner.run(first, &config, &root, &mut output, preset.as_ref());
             let mut active = runner.active.lock().unwrap();
             output.status.active = false;
             let message = if active.cancelled {
@@ -835,13 +880,17 @@ impl Runner {
         config: &Config,
         root: &Path,
         output: &mut Output,
+        preset: Option<&SmoothPreset>,
     ) -> Result<RunReport> {
         let kind = output.status.kind;
         match kind {
             Kind::Play => {
                 warn_foreign_shaders(config, root, output);
                 ensure_nvprofile(&config.paths.larp_exe, root, output);
-                ensure_absolut_injected(config, root, output);
+                if preset.is_some() {
+                    output.note("وضع الفخامة: ضبط عميق لهذه الجلسة فقط — إعداداتك المحفوظة ما تتغير");
+                }
+                ensure_absolut_injected(config, root, output, preset);
             }
             Kind::Shaders => {
                 warn_foreign_shaders(config, root, output);
@@ -861,7 +910,7 @@ impl Runner {
         {
             output.message("Applying NVIDIA shader profile (UAC prompt)…");
             if run_nvprofile_elevated(&config.paths.larp_exe, root) {
-                let mut recheck = prepare_command(config, root, kind)?;
+                let mut recheck = prepare_command(config, root, kind, preset)?;
                 recheck.arg("nvprofile");
                 return self.execute(recheck, output);
             }
@@ -875,7 +924,7 @@ impl Runner {
             output.status.total = None;
             output.message("جارٍ ترجمة الشيدرز بوضع التوافق");
             output.note("هذا البناء يستخدم translate --pipelines. وضع التوافق يبلّغ عن نتائج الشيدرز والأنابيب وقد لا يغيّر ذاكرة اللعب.");
-            let mut fallback = prepare_command(config, root, kind)?;
+            let mut fallback = prepare_command(config, root, kind, preset)?;
             fallback
                 .arg("translate")
                 .arg(&config.paths.game_dir)
@@ -1213,13 +1262,13 @@ mod tests {
             ..Default::default()
         };
 
-        let child = prepare_command(&config, &root, Kind::Play).unwrap();
+        let child = prepare_command(&config, &root, Kind::Play, None).unwrap();
         assert!(child.get_envs().all(|(key, value)| {
             !key.to_string_lossy().starts_with("LARP_DLSS_INT8") || value.is_none()
         }));
 
         config.launch.dlss_int8 = "m-int8".into();
-        let child = prepare_command(&config, &root, Kind::Play).unwrap();
+        let child = prepare_command(&config, &root, Kind::Play, None).unwrap();
         let env: std::collections::HashMap<_, _> = child.get_envs().collect();
         assert_eq!(
             env[std::ffi::OsStr::new("LARP_DLSS_INT8")],
@@ -1347,7 +1396,7 @@ mod tests {
         launch.ds_lightbar = "off".into();
         launch.mip_bias = Some(-0.5);
         launch.dstorage_cache_gb = Some(4);
-        let child = prepare_command(&config, &root, Kind::Play).unwrap();
+        let child = prepare_command(&config, &root, Kind::Play, None).unwrap();
         let set: Vec<String> = child
             .get_envs()
             .filter(|(_, value)| value.is_some())

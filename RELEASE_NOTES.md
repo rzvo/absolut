@@ -20,8 +20,8 @@ as-is.
 SHA-256:
 
 ```
-4c4101c87f10bda16f110c6f366d0cd9123d39510764b22b794db22569d2c18c  absolut-port-v1.0.0.zip
-85a24b8bc4fd5dc0a3a1805c1807697335a9b2e07e5f985f3c1432f5d2d944dc  absolut-win64.zip (auto-update asset)
+3fd61f3c373b1daec00107aa2905726bf5d052a30674ab18142c9361418fe0d2  absolut-port-v1.0.0.zip
+96726b4215ea6050552830e11edbc63b4b9d146a6312a1f86c24253cf551d3f5  absolut-win64.zip (auto-update asset)
 ```
 
 ## What's fixed in 1.0.0
@@ -50,6 +50,14 @@ SHA-256:
   child keeps installing in the background, so the launcher used to start
   the engine before `dxgi.dll` landed. It now waits for the installer's own
   completion marker (bounded) before launching.
+- **Streaming pressure**: far streamed textures are no longer thinned when
+  the card is merely over its (non-streamed) target while the streamed pool
+  itself has room and nothing was refused — needless mip swaps that showed
+  as flicker on some cloth/pole/roof materials.
+- **وضع الفخامة (Smooth mode)**: new toggle beside Play — a deep one-launch
+  tune (FG 2x, DLSS Quality scale, light sharpening, +0.5 mip bias, larger
+  decode cache, no RT, no tearing, capped stream/card budgets on small
+  cards) that never writes your saved settings.
 - **Mods & arabization install location**: loaders (Oden, arabization) must be
   installed into the Absolut port folder beside `absolut.exe` — native mods go
   in `mods\` there, and the Oden/arabization installers should get the Absolut

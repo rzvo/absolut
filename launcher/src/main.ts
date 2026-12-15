@@ -830,6 +830,16 @@ function updateChrome(): void {
     quickLaunch.title = !isRunning && !ready ? 'أنهِ الإعداد بالصفحة الرئيسية أولًا' : ''
   }
 
+  const smoothBtn = el<HTMLButtonElement>('smooth-toggle')
+  if (smoothBtn) {
+    smoothBtn.setAttribute('aria-pressed', String(smoothPreset))
+    smoothBtn.classList.toggle('on', smoothPreset)
+    smoothBtn.disabled = !!process?.active || stopping || starting
+    smoothBtn.title = smoothPreset
+      ? 'وضع الفخامة مفعّل: جودة مقابل سلاسة بضبط عميق لهذه الجلسة فقط — إعداداتك المحفوظة ما تتغير (اضغط للإلغاء قبل اللعب)'
+      : 'وضع الفخامة: جودة مقابل سلاسة بضبط عميق لجلسة واحدة (فريم جين 2x، ميزانيات VRAM، بدون RT) — بدون تغيير إعداداتك المحفوظة'
+  }
+
   updateHeroButtons()
   updateShaderDrawer()
   updateSyncPill()
@@ -2980,7 +2990,15 @@ async function launchProcess(kind: ProcessKind): Promise<void> {
   try {
     await flushSettingWrites()
     await Promise.all([configQueue, settingsQueue])
-    await invoke<void>('start_process', { config, kind, changes: {} })
+    const presetSmooth = kind === 'play' && smoothPreset
+      ? {
+          fg: '2x',
+          upscaler: isNvidiaGpu() ? 'dlss' : 'fsr',
+          scale: '0.6666667',
+          vramGb: nominalVramGb(hardware?.vramBytes ?? 0),
+        }
+      : null
+    await invoke<void>('start_process', { config, kind, changes: {}, presetSmooth })
   } catch (error) {
     telemetry.startedAt = null
     setNotice(error, true)
@@ -3531,6 +3549,15 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       if (process?.active) await stopProcess()
       else await launchProcess('play')
       break
+    case 'toggle-smooth':
+      smoothPreset = !smoothPreset
+      try {
+        localStorage.setItem(SMOOTH_PRESET_KEY, smoothPreset ? '1' : '0')
+      } catch {
+        // Ephemeral only; the toggle still applies to the next Play.
+      }
+      updateChrome()
+      break
     case 'stop-process':
       await stopProcess()
       break
@@ -3723,6 +3750,17 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
  * ============================================================================ */
 
 const AUTO_UPDATE_KEY = 'whiskey.autoUpdate'
+
+/* Absolut fork: وضع الفخامة (smooth mode) — a one-launch deep tune. The
+ * toggle state lives only in localStorage; enabling it never writes the
+ * launcher config or the engine settings file (see launchProcess). */
+const SMOOTH_PRESET_KEY = 'absolut.smoothPreset'
+let smoothPreset = false
+try {
+  smoothPreset = localStorage.getItem(SMOOTH_PRESET_KEY) === '1'
+} catch {
+  smoothPreset = false
+}
 
 function autoUpdateEnabled(): boolean {
   try {
@@ -4335,6 +4373,9 @@ function mountShell(): void {
               <h1 class="page-title" id="topbar-title">الرئيسية</h1>
               <p class="page-meta" id="topbar-meta"></p>
             </div>
+            <button type="button" class="btn smooth-toggle" id="smooth-toggle" data-action="toggle-smooth" aria-pressed="false" title="وضع الفخامة: جودة مقابل سلاسة بضبط عميق لجلسة واحدة — بدون تغيير إعداداتك المحفوظة">
+              ${icons.spark}<span>فخامة</span>
+            </button>
             <button type="button" class="btn primary btn-launch" id="topbar-launch" data-action="topbar-launch" disabled>
               ${icons.play}<span>لعب</span>
             </button>
