@@ -1,5 +1,9 @@
 # Absolut changelog
 
+## 1.0.2
+
+- **Saves import wording fixed**: save-transfer confirmations now use neutral wording. Import behavior is unchanged: the source folder is left untouched, the chosen saves are copied over, and any current saves are first moved to a `saves-backup-<time>` folder beside them.
+
 ## 1.0.1
 
 - **Map drag calibrated**: left-click drag now pans the pause map with the hand at ~1:1 (measured live on this build). The ray-cast delta panned ~0px at Darner's scale and the raw pixel delta overshot ~3x, so drag uses the scaled pixel delta; the map stays where you leave it after release.

@@ -323,7 +323,7 @@ fn download_verified_zip(
     let asset_url = info
         .asset_url
         .as_deref()
-        .context("Release is missing whiskey-win64.zip")?;
+        .context("Release is missing absolut-win64.zip")?;
 
     let expected_hash = info.signed_digest.as_deref().context("Missing verified publisher digest")?;
 
@@ -337,7 +337,7 @@ fn download_verified_zip(
     let mut response = client
         .get(asset_url)
         .send()
-        .context("Downloading whiskey-win64.zip")?;
+        .context("Downloading absolut-win64.zip")?;
     ensure!(
         response.status().is_success(),
         "Update download returned HTTP {}",

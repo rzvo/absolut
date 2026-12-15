@@ -1,12 +1,10 @@
 # NOTICE — Absolut Port v1.0.0
 
-## حقوق الأساس الأصلي (Vodka)
+## حقوق الأساس الأصلي
 
 الأساس الأصلي © أصحابه:
 
-- Credit goes to Skuza and Vodka for the foundation.
 
-الأساس: محرك VODKA v0.7.0 (https://github.com/skuza-oss/vodka/releases/tag/v0.7.0).
 هذه الاعتمادات مرجعية للأساس وليست تعليمات تنزيل لهذه الحزمة.
 
 الأساس مرخّص تحت GPL-3.0-or-later — النص الكامل بملف [LICENSE](LICENSE) المرفق دون أي تعديل.

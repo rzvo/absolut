@@ -561,7 +561,7 @@ fn check_shader_replace(config: &Config, root: &Path) -> Check {
             )
         } else {
             format!(
-                "وُجد {n} ملف إضافي غير معروف في shader-replace. نظّفها حتى يبقى فقط شيدرز Whiskey الأصلية."
+                "وُجد {n} ملف إضافي غير معروف في shader-replace. نظّفها حتى يبقى فقط شيدرز النسخة الأصلية."
             )
         };
         let status = if audit.has_victory_marker || audit.foreign_dxil > 0 {
@@ -576,14 +576,14 @@ fn check_shader_replace(config: &Config, root: &Path) -> Check {
             "shaders",
             title,
             Status::Bad,
-            "مجلد shader-replace بلا ملفات شيدرز Whiskey. أعد استخراج shader-replace من whiskey-win64.zip.",
+            "مجلد shader-replace بلا ملفات الشيدرز الأصلية. أعد استخراج shader-replace من حزمة البورت.",
         );
     }
     Check::new(
         "shaders",
         title,
         Status::Ok,
-        format!("نظيف ({} ملف شيدرز Whiskey، بدون حزم شيدرز غريبة).", audit.whiskey_files),
+        format!("نظيف ({} ملف شيدرز أصلي، بدون حزم شيدرز غريبة).", audit.whiskey_files),
     )
 }
 
@@ -614,7 +614,7 @@ fn check_controllers(procs: &[String]) -> Check {
             "remappers",
             title,
             Status::Ok,
-            "لا شيء شغال. إذا ظلت الأزرار مبادلة، أوقف Steam Input لـ Whiskey (عند إضافته لـ Steam) وتطبيق إعادة تعيين اليد نفسه (مثل SCUF).",
+            "لا شيء شغال. إذا ظلت الأزرار مبادلة، أوقف Steam Input للعبة نفسها (عند إضافتها لـ Steam) وتطبيق إعادة تعيين اليد نفسه (مثل SCUF).",
         )
     } else {
         Check::new(
@@ -855,8 +855,8 @@ fn copy_tree(from: &Path, to: &Path) -> Result<u64> {
     Ok(copied)
 }
 
-/// Copies the saves of `source` (a `data` folder) into Whiskey's `data_dir`,
-/// after moving Whiskey's own saves to `saves-backup-<time>` beside them.
+/// Copies the saves of `source` (a `data` folder) into the current `data_dir`,
+/// after moving its own saves to `saves-backup-<time>` beside them.
 pub fn import_saves(source: &Path, data_dir: &Path) -> Result<String> {
     let from = source.join(TITLE).join("saves");
     if !from.is_dir() {
@@ -870,7 +870,7 @@ pub fn import_saves(source: &Path, data_dir: &Path) -> Result<String> {
         let stamp = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs());
         let backup = title.join(format!("saves-backup-{stamp}"));
         fs::rename(&to, &backup).with_context(|| format!("Backing up {}", to.display()))?;
-        note = format!(" Your previous Whiskey saves were kept in {}.", backup.display());
+        note = format!(" Your previous saves were kept in {}.", backup.display());
     }
     let copied = copy_tree(&from, &to).context("Copying the saves")?;
     Ok(format!("Imported {copied} save files.{note}"))

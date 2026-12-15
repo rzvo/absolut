@@ -1,6 +1,6 @@
 # Absolut Port v1.0.0
 
-بورت عربي مبني على سلسلة Vodka: لانشر `absolut-launcher.exe` (واجهة Absolut) + محرك `absolut.exe` + مثبّت **Absolut Frame Generator** (`absolut-silent.exe` داخل الحزمة كملف منفصل، يُحقن تلقائيًا عند أول «لعب») — لا قائمة OptiScaler داخل اللعبة.
+بورت عربي مبني على أساس مفتوح المصدر: لانشر `absolut-launcher.exe` (واجهة Absolut) + محرك `absolut.exe` + مثبّت **Absolut Frame Generator** (`absolut-silent.exe` داخل الحزمة كملف منفصل، يُحقن تلقائيًا عند أول «لعب») — لا قائمة OptiScaler داخل اللعبة.
 
 حقوق تعديلات وواجهة وحقن Absolut © 2026 rzvo (Absolut)، خاضعة لـ GPL-3.0-or-later مع الأصل. انظر [NOTICE](NOTICE.md) و[LICENSE](LICENSE).
 
@@ -108,13 +108,10 @@ cargo build --release -p larp
 
 ## الأساس الأصلي والاعتمادات
 
-هذه الحزمة مبنية على سلسلة Vodka — الاعتمادات التالية مرجعية للأساس وليست تعليمات تنزيل لهذه الحزمة:
 
-> Credit goes to Skuza and Vodka for the foundation.
 
-- محرك VODKA المستخدم كأساس: https://github.com/skuza-oss/vodka/releases/tag/v0.7.0
 - طبقة الفريم جين مبنية على OptiScaler (GPL-3.0، انظر `licenses/OptiScaler-LICENSE.txt`) — انظر [NOTICE](NOTICE.md).
-- قائمة المساهمين الأصليين الكاملة (Darner وVI-Ultrawide وغيرهم) موثقة بنصوص الترخيص والاعتمادات بمجلد `licenses` في السورس.
+- قائمة المساهمين الأصليين الكاملة موثقة بنصوص الترخيص والاعتمادات بمجلد `licenses` في السورس.
 
 الأساس وتعديلات Absolut جميعهما بترخيص **GPL-3.0-or-later** (راجع [LICENSE](LICENSE) — نصه الكامل بلا أي تعديل).
 

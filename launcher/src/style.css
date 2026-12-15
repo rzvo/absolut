@@ -2749,10 +2749,10 @@ dd {
 .update-banner-track.indeterminate .update-banner-fill {
   position: absolute;
   width: 35%;
-  animation: whiskey-update-slide 1.2s ease-in-out infinite;
+  animation: absolut-update-slide 1.2s ease-in-out infinite;
 }
 
-@keyframes whiskey-update-slide {
+@keyframes absolut-update-slide {
   0% { left: -35%; }
   100% { left: 100%; }
 }
