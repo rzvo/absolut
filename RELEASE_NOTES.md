@@ -20,8 +20,8 @@ as-is.
 SHA-256:
 
 ```
-57c9519ed1d35c8c67290a10aeb529009043272268ac4b5c6efd9bb660c01f07  absolut-port-v1.0.0.zip
-0b89f681f3d753fa3f1e00117581a595cb37e71dfdf5d1c5bbb8e602199dbc89  absolut-win64.zip (auto-update asset)
+bead1e09ce895a495099612dccd7498006f3d5b7e7b269c09a81b9bc022544c2  absolut-port-v1.0.0.zip
+6a92b0b34002eb5b7e687d368f1a0b52ac603a746c1e052956bde5b006f647ff  absolut-win64.zip (auto-update asset)
 ```
 
 ## What's fixed in 1.0.0
@@ -58,11 +58,6 @@ SHA-256:
   before you play (أدوات Absolut cluster: المود منيو / التعريب). It opens
   with F7 in our black/blue identity, separate from F10 settings, and is
   completely inert when the launcher toggle is off.
-- **تعريب Absolut**: an in-port arabization section (Play tab): scope
-  (off / menus only / dialogues only / both), font (seven bundled OFL
-  Arabic families, each previewed in its own font), and font size. Menus
-  scope applies to the launcher UI immediately; the choice is also passed
-  to the engine for its surfaces.
 - **Mods & arabization install location**: loaders (Oden, arabization) must be
   installed into the Absolut port folder beside `absolut.exe` — native mods go
   in `mods\` there, and the Oden/arabization installers should get the Absolut

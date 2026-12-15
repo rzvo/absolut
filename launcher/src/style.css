@@ -1168,29 +1168,7 @@ dd {
   cursor: default;
 }
 
-.arabic-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elevated);
-}
 
-.arabic-panel[hidden] {
-  display: none;
-}
-
-.arabic-panel-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--fg-muted);
-}
-
-/* Absolut fork: each arabic font option rendered in its own font. */
-.arabic-font-opt {
-  font-size: 15px;
-}
 
 .btn-hero-secondary {
   height: 48px;

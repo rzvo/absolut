@@ -840,22 +840,6 @@ function updateChrome(): void {
       : 'قائمة Absolut (F7): فعّلها من هنا قبل اللعب وتُفتح داخل اللعبة بـF7'
   }
 
-  const arabicBtn = el<HTMLButtonElement>('tool-arabic')
-  if (arabicBtn) {
-    const arabicOn = config.launch.arabicScope === 'menus' || config.launch.arabicScope === 'both'
-    arabicBtn.setAttribute('aria-pressed', String(arabicOn))
-    arabicBtn.disabled = !!process?.active || stopping || starting
-    arabicBtn.title = arabicOn
-      ? 'تعريب Absolut مفعّل (اضغط للإيقاف)'
-      : 'تعريب Absolut: شغّله من هنا قبل اللعب'
-  }
-  const arabicPanel = el('arabic-settings-panel')
-  if (arabicPanel) {
-    arabicPanel.hidden = !(config.launch.arabicScope === 'menus' || config.launch.arabicScope === 'both')
-  }
-
-  applyArabicFont()
-
   updateHeroButtons()
   updateShaderDrawer()
   updateSyncPill()
@@ -3178,9 +3162,7 @@ async function openRuntimeFolderDialog(pkgId: string): Promise<void> {
  * ============================================================================ */
 
 function setLaunchOptionValue(key: keyof LaunchOptions, value: string | boolean | number | null): void {
-  if (key === 'arabicFontSize') value = Number(value)
   Object.assign(config.launch, { [key]: value })
-  if (key.toLowerCase().startsWith('arabic')) applyArabicFont()
   if (key === 'console') dropNativeOnSeriesS()
   const field = launchFields.find(f => f.key === key)
   const label = key === 'resolution' ? 'Resolution' : field?.label ?? key
@@ -3235,45 +3217,6 @@ function applyBestPreset(): void {
     void flushSettingWrites('FSR بجودة + توليد FSR عند 2×')
   }
   refreshSettingsViewPreservingFocus()
-}
-
-/* Absolut fork: تعريب Absolut — the launcher's own arabic surface follows
- * the chosen scope/font/size (menus scope); dialogues scope is passed to
- * the engine (LARP_ARABIC_*) for the in-port translation payload. Fonts are
- * OFL-licensed files shipped in fonts/ (see licenses/OFL-*.txt). */
-const ARABIC_FONTS: Record<string, { label: string; regular: string; bold: string }> = {
-  naskh: { label: 'النسخ', regular: 'fonts/NotoNaskhArabic-Regular.ttf', bold: 'fonts/NotoNaskhArabic-SemiBold.ttf' },
-  amiri: { label: 'أميري', regular: 'fonts/Amiri-Regular.ttf', bold: 'fonts/Amiri-Bold.ttf' },
-  kufi: { label: 'الكوفي', regular: 'fonts/NotoKufiArabic-Regular.ttf', bold: 'fonts/NotoKufiArabic-Bold.ttf' },
-  cairo: { label: 'القاهرة', regular: 'fonts/Cairo-Regular.ttf', bold: 'fonts/Cairo-Bold.ttf' },
-  almarai: { label: 'المراعي', regular: 'fonts/Almarai-Regular.ttf', bold: 'fonts/Almarai-Bold.ttf' },
-  plex: { label: 'آي بي إم', regular: 'fonts/IBMPlexSansArabic-Regular.ttf', bold: 'fonts/IBMPlexSansArabic-Bold.ttf' },
-  scheherazade: { label: 'شهرزاد', regular: 'fonts/ScheherazadeNew-Regular.ttf', bold: 'fonts/ScheherazadeNew-Bold.ttf' },
-}
-
-function applyArabicFont(): void {
-  // Every family is registered (for the per-font previews); the body rule
-  // applies only when the scope covers menus.
-  let style = document.getElementById('absolut-arabic-font-style')
-  if (!style) {
-    style = document.createElement('style')
-    style.id = 'absolut-arabic-font-style'
-    document.head.appendChild(style)
-  }
-  const key = ARABIC_FONTS[config.launch.arabicFont] ? config.launch.arabicFont : 'naskh'
-  let css = ''
-  for (const [k, f] of Object.entries(ARABIC_FONTS)) {
-    css += `@font-face{font-family:'AbsolutArabic-${k}';src:url('${f.regular}') format('truetype');font-weight:400}`
-    css += `@font-face{font-family:'AbsolutArabic-${k}';src:url('${f.bold}') format('truetype');font-weight:700}`
-  }
-  const active = config.launch.arabicScope === 'menus' || config.launch.arabicScope === 'both'
-  if (active) {
-    css += `body{font-family:'AbsolutArabic-${key}',var(--font-sans)}`
-    document.documentElement.style.fontSize = `${13.5 * (config.launch.arabicFontSize || 1)}px`
-  } else {
-    document.documentElement.style.fontSize = ''
-  }
-  style.textContent = css
 }
 
 async function resetActiveSettingsTab(): Promise<void> {
@@ -3606,24 +3549,6 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       await saveConfig('قائمة Absolut')
       updateChrome()
       break
-    case 'toggle-arabic-tool':
-      config.launch.arabicScope = config.launch.arabicScope === 'off' ? 'both' : 'off'
-      await saveConfig('تعريب Absolut')
-      applyArabicFont()
-      updateChrome()
-      break
-    case 'arabic-font': {
-      const value = triggerBtn?.dataset.value
-      if (value && ARABIC_FONTS[value]) {
-        config.launch.arabicFont = value
-        await saveConfig('تعريب Absolut')
-        applyArabicFont()
-        document
-          .querySelectorAll<HTMLButtonElement>('[data-action="arabic-font"]')
-          .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)))
-      }
-      break
-    }
     case 'stop-process':
       await stopProcess()
       break
@@ -4437,55 +4362,11 @@ function mountShell(): void {
                 <button type="button" class="tool-switch" id="modmenu-toggle" data-action="toggle-modmenu" aria-pressed="false" title="المود منيو (قائمة Absolut بـF7): فعّله من هنا قبل اللعب"><span class="tool-knob"></span></button>
                 <span>المود منيو</span>
               </span>
-              <span class="tool-item">
-                <button type="button" class="tool-switch" id="tool-arabic" data-action="toggle-arabic-tool" aria-pressed="false" title="تعريب Absolut: تشغيله يعرض إعدادات التعريب أسفل الشريط"><span class="tool-knob"></span></button>
-                <span>التعريب</span>
-              </span>
             </div>
             <button type="button" class="btn primary btn-launch" id="topbar-launch" data-action="topbar-launch" disabled>
               ${icons.play}<span>لعب</span>
             </button>
           </header>
-          <div id="arabic-settings-panel" class="arabic-panel" hidden>
-            <div class="arabic-panel-title">تعريب Absolut</div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-label-row"><span class="setting-label">نطاق التعريب</span></div>
-                <p class="setting-desc">قوائم البورت الآن؛ الحوارات تُمرّر للمحرك وتُفعّل مع حزمة الترجمة داخل البورت.</p>
-              </div>
-              <div class="setting-control-cell">
-                ${renderSegmentedHtml('option', 'arabicScope', config.launch.arabicScope, [
-                  { value: 'off', label: 'مطفي' },
-                  { value: 'menus', label: 'قوائم فقط' },
-                  { value: 'dialogues', label: 'حوارات فقط' },
-                  { value: 'both', label: 'الاثنان' },
-                ])}
-              </div>
-            </div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-label-row"><span class="setting-label">الخط العربي</span></div>
-              </div>
-              <div class="setting-control-cell">
-                <div class="segmented" role="radiogroup" aria-label="الخط العربي">${Object.entries(ARABIC_FONTS)
-                  .map(([key, f]) => `<button type="button" class="seg-btn arabic-font-opt" style="font-family:'AbsolutArabic-${key}'" data-action="arabic-font" data-value="${key}" aria-pressed="${config.launch.arabicFont === key}">${f.label}</button>`)
-                  .join('')}</div>
-              </div>
-            </div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-label-row"><span class="setting-label">حجم الخط</span></div>
-              </div>
-              <div class="setting-control-cell">
-                ${renderSegmentedHtml('option', 'arabicFontSize', String(config.launch.arabicFontSize), [
-                  { value: '0.9', label: 'صغير' },
-                  { value: '1', label: 'عادي' },
-                  { value: '1.15', label: 'كبير' },
-                  { value: '1.3', label: 'ضخم' },
-                ])}
-              </div>
-            </div>
-          </div>
           <main class="canvas" id="canvas">
             <div class="canvas-inner">
               <div class="update-banner" id="update-banner" role="region" aria-label="Absolut update" hidden></div>

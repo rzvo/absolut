@@ -9,7 +9,6 @@
 - **First-run injection wait**: the launcher now waits for the silent installer's completion marker before starting the engine (its bootloader exits instantly while the child installs in the background, which previously left fresh downloads without frame generation on the first launch).
 - **Streaming pressure**: far streamed textures are no longer thinned when the card is merely over its (non-streamed) target while the streamed pool itself has room and nothing was refused — needless mip swaps that showed as flicker on some materials. Card pressure now counts only with the pool near-full, and lowering is no longer held back by card usage alone.
 - **Absolut Menu (F7)**: our own quick menu (black/blue, F10 machinery, curated rows), toggled from the launcher before play and completely inert when off.
-- **تعريب Absolut**: in-port arabization section — scope (off/menus/dialogues/both), seven bundled OFL Arabic fonts (each previewed in its own font), and font size; applied to the launcher UI for menus scope and passed to the engine.
 - **Signed auto-update fixed**: releases are now signed with the Absolut publisher key (the launcher previously embedded the upstream publisher key and could never verify Absolut releases). The signed manifest header is `# Absolut rzvo/absolut vX`. Note: 0.1.0 builds verify with the old key, so update to 1.0.0 manually once (one download from the release page); updates.verify normally from 1.0.0 onward.
 - Version bump 0.1.0 -> 1.0.0 (engine and launcher).
 

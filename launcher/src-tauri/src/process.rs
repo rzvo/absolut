@@ -271,9 +271,6 @@ const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_MIP_BIAS",
     "LARP_DSTORAGE_CACHE_GB",
     "LARP_ABSOLUT_MENU",
-    "LARP_ARABIC_SCOPE",
-    "LARP_ARABIC_FONT",
-    "LARP_ARABIC_FONT_SIZE",
 ];
 
 /// A `LARP_*` variable (its name in upper case) the launcher owns: cleared before each launch
@@ -449,12 +446,6 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
     if launch.mod_menu {
         child.env("LARP_ABSOLUT_MENU", "1");
     }
-    // تعريب Absolut: scope/font/size for this launch (launcher menus apply
-    // them immediately; the engine receives them for its own surfaces).
-    child
-        .env("LARP_ARABIC_SCOPE", &launch.arabic_scope)
-        .env("LARP_ARABIC_FONT", &launch.arabic_font)
-        .env("LARP_ARABIC_FONT_SIZE", format!("{:.2}", launch.arabic_font_size));
     if !launch.allow_tearing {
         child.env("LARP_NO_TEARING", "1");
     }

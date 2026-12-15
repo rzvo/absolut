@@ -74,12 +74,6 @@ pub struct LaunchOptions {
     /// Absolut fork: the F7 quick menu (تعريب Absolut's companion) opt-in,
     /// passed to the engine as `LARP_ABSOLUT_MENU=1` for that launch.
     pub mod_menu: bool,
-    /// Absolut fork: تعريب Absolut preferences (this port's own arabization
-    /// surface): scope off|menus|dialogues|both, font family key, and size
-    /// scale. Passed to the engine as `LARP_ARABIC_*` environment.
-    pub arabic_scope: String,
-    pub arabic_font: String,
-    pub arabic_font_size: f32,
     pub allow_tearing: bool,
     pub vsync: bool,
     pub async_compute: bool,
@@ -113,9 +107,6 @@ impl Default for LaunchOptions {
             perf_overlay: false,
             ultrawide: false,
             mod_menu: false,
-            arabic_scope: "off".into(),
-            arabic_font: "naskh".into(),
-            arabic_font_size: 1.0,
             allow_tearing: true,
             vsync: false,
             async_compute: true,
@@ -309,21 +300,6 @@ impl Config {
         ensure!(
             matches!(options.rt.as_str(), "hardware" | "off"),
             "Choose a ray tracing mode"
-        );
-        ensure!(
-            matches!(options.arabic_scope.as_str(), "off" | "menus" | "dialogues" | "both"),
-            "Choose an arabization scope"
-        );
-        ensure!(
-            matches!(
-                options.arabic_font.as_str(),
-                "naskh" | "amiri" | "kufi" | "cairo" | "almarai" | "plex" | "scheherazade"
-            ),
-            "Choose an arabization font"
-        );
-        ensure!(
-            options.arabic_font_size.is_finite() && (0.8..=1.5).contains(&options.arabic_font_size),
-            "Arabization font size must be between 0.8 and 1.5"
         );
         ensure!(
             options.mip_bias.is_none_or(f32::is_finite),
