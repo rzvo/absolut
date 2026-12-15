@@ -1105,6 +1105,26 @@ dd {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
+/* Absolut fork: أدوات Absolut cluster in the header (mod menu + arabization). */
+.absolut-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.absolut-tools-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+/* Absolut fork: each arabic font option rendered in its own font. */
+.arabic-font-opt {
+  font-size: 15px;
+}
+
 .btn-hero-secondary {
   height: 48px;
   padding: 0 18px;

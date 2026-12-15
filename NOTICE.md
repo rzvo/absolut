@@ -24,6 +24,8 @@
 اسم الملف التقني يبقى كما يشترطه اللودر؛ الاسم الظاهر للمستخدم
 في كل الواجهات والسجلات هو «Absolut Frame Generator».
 
+الخطوط العربية (Amiri وNoto Naskh Arabic وNoto Kufi Arabic) مرخّصة تحت SIL OFL 1.1 — انظر `licenses/OFL-Amiri.txt` و`licenses/OFL-NotoNaskhArabic.txt` و`licenses/OFL-NotoKufiArabic.txt`. ملفاتها بمجلد `fonts`.
+
 ## مساهمون أصليون إضافيون
 
 قائمة الاعتمادات الكاملة للأساس (منهم Darner ‏— ربط الماوس/الكيبورد وهوكات

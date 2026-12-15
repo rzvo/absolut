@@ -20,8 +20,8 @@ as-is.
 SHA-256:
 
 ```
-0ad3d5734ce445ecc2562a192d25dc2c0c18c1368d478f0227fd234cf2c350c7  absolut-port-v1.0.0.zip
-1d3b697d1ac6306be2d369f7174ec283e4b9fbb19ccea476f63515c3ad7195d9  absolut-win64.zip (auto-update asset)
+6634821220c8c32916850f40c594d4f8bdf31d59f128359c7ef4625d283fdf79  absolut-port-v1.0.0.zip
+4a38acfe1e3e922c39b2ccaa2f6cb34215ba5481642c113be68f46ab9e44e230  absolut-win64.zip (auto-update asset)
 ```
 
 ## What's fixed in 1.0.0
@@ -54,10 +54,15 @@ SHA-256:
   the card is merely over its (non-streamed) target while the streamed pool
   itself has room and nothing was refused — needless mip swaps that showed
   as flicker on some cloth/pole/roof materials.
-- **وضع الفخامة (Smooth mode)**: new toggle beside Play — a deep one-launch
-  tune (FG 2x, DLSS Quality scale, light sharpening, +0.5 mip bias, larger
-  decode cache, no RT, no tearing, capped stream/card budgets on small
-  cards) that never writes your saved settings.
+- **Absolut Menu (F7)**: our own quick menu, toggled from the launcher
+  before you play (أدوات Absolut cluster: المود منيو / التعريب). It opens
+  with F7 in our black/blue identity, separate from F10 settings, and is
+  completely inert when the launcher toggle is off.
+- **تعريب Absolut**: an in-port arabization section (Play tab): scope
+  (off / menus only / dialogues only / both), font (seven bundled OFL
+  Arabic families, each previewed in its own font), and font size. Menus
+  scope applies to the launcher UI immediately; the choice is also passed
+  to the engine for its surfaces.
 - **Mods & arabization install location**: loaders (Oden, arabization) must be
   installed into the Absolut port folder beside `absolut.exe` — native mods go
   in `mods\` there, and the Oden/arabization installers should get the Absolut

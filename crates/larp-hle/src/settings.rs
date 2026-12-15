@@ -36,7 +36,7 @@ use larp_game::settings::{
 
 pub use menu::{
     BACK, CONFIRM, DOWN, FIRST_PERSON, LEFT, NEXT_PAGE, PREV_PAGE, RIGHT, TOGGLE, UP, input,
-    input_with_keys,
+    input_with_keys, open_absolut,
 };
 
 /// An option's value: one of its choices, or `None`, the title's own (the

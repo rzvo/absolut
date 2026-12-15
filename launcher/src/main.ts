@@ -830,15 +830,28 @@ function updateChrome(): void {
     quickLaunch.title = !isRunning && !ready ? 'أنهِ الإعداد بالصفحة الرئيسية أولًا' : ''
   }
 
-  const smoothBtn = el<HTMLButtonElement>('smooth-toggle')
-  if (smoothBtn) {
-    smoothBtn.setAttribute('aria-pressed', String(smoothPreset))
-    smoothBtn.classList.toggle('on', smoothPreset)
-    smoothBtn.disabled = !!process?.active || stopping || starting
-    smoothBtn.title = smoothPreset
-      ? 'وضع الفخامة مفعّل: جودة مقابل سلاسة بضبط عميق لهذه الجلسة فقط — إعداداتك المحفوظة ما تتغير (اضغط للإلغاء قبل اللعب)'
-      : 'وضع الفخامة: جودة مقابل سلاسة بضبط عميق لجلسة واحدة (فريم جين 2x، ميزانيات VRAM، بدون RT) — بدون تغيير إعداداتك المحفوظة'
+  const arabicBtn = el<HTMLButtonElement>('tool-arabic')
+  if (arabicBtn) {
+    const arabicOn = config.launch.arabicScope === 'menus' || config.launch.arabicScope === 'both'
+    arabicBtn.setAttribute('aria-pressed', String(arabicOn))
+    arabicBtn.classList.toggle('on', arabicOn)
+    arabicBtn.disabled = !!process?.active || stopping || starting
+    arabicBtn.title = arabicOn
+      ? 'تعريب Absolut مفعّل (اضغط للإيقاف — التفاصيل بأسفل صفحة اللعب)'
+      : 'تعريب Absolut: شغّله من هنا قبل اللعب (التفاصيل: النطاق والخط والحجم بأسفل صفحة اللعب)'
   }
+
+  const modBtn = el<HTMLButtonElement>('modmenu-toggle')
+  if (modBtn) {
+    modBtn.setAttribute('aria-pressed', String(config.launch.modMenu))
+    modBtn.classList.toggle('on', config.launch.modMenu)
+    modBtn.disabled = !!process?.active || stopping || starting
+    modBtn.title = config.launch.modMenu
+      ? 'قائمة Absolut مفعّلة: تُفتح داخل اللعبة بـF7 (اضغط للإلغاء قبل اللعب)'
+      : 'قائمة Absolut (F7): فعّلها من هنا قبل اللعب وتُفتح داخل اللعبة بـF7'
+  }
+
+  applyArabicFont()
 
   updateHeroButtons()
   updateShaderDrawer()
@@ -1340,6 +1353,49 @@ function renderPlay(): string {
           </button>
         </div>
         <div id="quick-graphics-body">${renderQuickGraphicsInner()}</div>
+      </section>
+
+      <section class="quick-card" aria-label="تعريب Absolut">
+        <div class="section-head">
+          <h2 class="section-title">تعريب Absolut</h2>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label-row"><span class="setting-label">نطاق التعريب</span></div>
+            <p class="setting-desc">قوائم البورت الآن؛ الحوارات تُمرّر للمحرك وتُفعّل مع حزمة الترجمة داخل البورت.</p>
+          </div>
+          <div class="setting-control-cell">
+            ${renderSegmentedHtml('option', 'arabicScope', config.launch.arabicScope, [
+              { value: 'off', label: 'مطفي' },
+              { value: 'menus', label: 'قوائم فقط' },
+              { value: 'dialogues', label: 'حوارات فقط' },
+              { value: 'both', label: 'الاثنان' },
+            ])}
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label-row"><span class="setting-label">الخط العربي</span></div>
+          </div>
+          <div class="setting-control-cell">
+            <div class="segmented" role="radiogroup" aria-label="الخط العربي">${Object.entries(ARABIC_FONTS)
+              .map(([key, f]) => `<button type="button" class="seg-btn arabic-font-opt" style="font-family:'AbsolutArabic-${key}'" data-action="arabic-font" data-value="${key}" aria-pressed="${config.launch.arabicFont === key}">${f.label}</button>`)
+              .join('')}</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label-row"><span class="setting-label">حجم الخط</span></div>
+          </div>
+          <div class="setting-control-cell">
+            ${renderSegmentedHtml('option', 'arabicFontSize', String(config.launch.arabicFontSize), [
+              { value: '0.9', label: 'صغير' },
+              { value: '1', label: 'عادي' },
+              { value: '1.15', label: 'كبير' },
+              { value: '1.3', label: 'ضخم' },
+            ])}
+          </div>
+        </div>
       </section>
 
     </div>`
@@ -2990,15 +3046,7 @@ async function launchProcess(kind: ProcessKind): Promise<void> {
   try {
     await flushSettingWrites()
     await Promise.all([configQueue, settingsQueue])
-    const presetSmooth = kind === 'play' && smoothPreset
-      ? {
-          fg: '2x',
-          upscaler: isNvidiaGpu() ? 'dlss' : 'fsr',
-          scale: '0.6666667',
-          vramGb: nominalVramGb(hardware?.vramBytes ?? 0),
-        }
-      : null
-    await invoke<void>('start_process', { config, kind, changes: {}, presetSmooth })
+    await invoke<void>('start_process', { config, kind, changes: {} })
   } catch (error) {
     telemetry.startedAt = null
     setNotice(error, true)
@@ -3167,7 +3215,9 @@ async function openRuntimeFolderDialog(pkgId: string): Promise<void> {
  * ============================================================================ */
 
 function setLaunchOptionValue(key: keyof LaunchOptions, value: string | boolean | number | null): void {
+  if (key === 'arabicFontSize') value = Number(value)
   Object.assign(config.launch, { [key]: value })
+  if (key.toLowerCase().startsWith('arabic')) applyArabicFont()
   if (key === 'console') dropNativeOnSeriesS()
   const field = launchFields.find(f => f.key === key)
   const label = key === 'resolution' ? 'Resolution' : field?.label ?? key
@@ -3222,6 +3272,45 @@ function applyBestPreset(): void {
     void flushSettingWrites('FSR بجودة + توليد FSR عند 2×')
   }
   refreshSettingsViewPreservingFocus()
+}
+
+/* Absolut fork: تعريب Absolut — the launcher's own arabic surface follows
+ * the chosen scope/font/size (menus scope); dialogues scope is passed to
+ * the engine (LARP_ARABIC_*) for the in-port translation payload. Fonts are
+ * OFL-licensed files shipped in fonts/ (see licenses/OFL-*.txt). */
+const ARABIC_FONTS: Record<string, { label: string; regular: string; bold: string }> = {
+  naskh: { label: 'النسخ', regular: 'fonts/NotoNaskhArabic-Regular.ttf', bold: 'fonts/NotoNaskhArabic-SemiBold.ttf' },
+  amiri: { label: 'أميري', regular: 'fonts/Amiri-Regular.ttf', bold: 'fonts/Amiri-Bold.ttf' },
+  kufi: { label: 'الكوفي', regular: 'fonts/NotoKufiArabic-Regular.ttf', bold: 'fonts/NotoKufiArabic-Bold.ttf' },
+  cairo: { label: 'القاهرة', regular: 'fonts/Cairo-Regular.ttf', bold: 'fonts/Cairo-Bold.ttf' },
+  almarai: { label: 'المراعي', regular: 'fonts/Almarai-Regular.ttf', bold: 'fonts/Almarai-Bold.ttf' },
+  plex: { label: 'آي بي إم', regular: 'fonts/IBMPlexSansArabic-Regular.ttf', bold: 'fonts/IBMPlexSansArabic-Bold.ttf' },
+  scheherazade: { label: 'شهرزاد', regular: 'fonts/ScheherazadeNew-Regular.ttf', bold: 'fonts/ScheherazadeNew-Bold.ttf' },
+}
+
+function applyArabicFont(): void {
+  // Every family is registered (for the per-font previews); the body rule
+  // applies only when the scope covers menus.
+  let style = document.getElementById('absolut-arabic-font-style')
+  if (!style) {
+    style = document.createElement('style')
+    style.id = 'absolut-arabic-font-style'
+    document.head.appendChild(style)
+  }
+  const key = ARABIC_FONTS[config.launch.arabicFont] ? config.launch.arabicFont : 'naskh'
+  let css = ''
+  for (const [k, f] of Object.entries(ARABIC_FONTS)) {
+    css += `@font-face{font-family:'AbsolutArabic-${k}';src:url('${f.regular}') format('truetype');font-weight:400}`
+    css += `@font-face{font-family:'AbsolutArabic-${k}';src:url('${f.bold}') format('truetype');font-weight:700}`
+  }
+  const active = config.launch.arabicScope === 'menus' || config.launch.arabicScope === 'both'
+  if (active) {
+    css += `body{font-family:'AbsolutArabic-${key}',var(--font-sans)}`
+    document.documentElement.style.fontSize = `${13.5 * (config.launch.arabicFontSize || 1)}px`
+  } else {
+    document.documentElement.style.fontSize = ''
+  }
+  style.textContent = css
 }
 
 async function resetActiveSettingsTab(): Promise<void> {
@@ -3549,15 +3638,28 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       if (process?.active) await stopProcess()
       else await launchProcess('play')
       break
-    case 'toggle-smooth':
-      smoothPreset = !smoothPreset
-      try {
-        localStorage.setItem(SMOOTH_PRESET_KEY, smoothPreset ? '1' : '0')
-      } catch {
-        // Ephemeral only; the toggle still applies to the next Play.
-      }
+    case 'toggle-arabic-tool':
+      config.launch.arabicScope = config.launch.arabicScope === 'off' ? 'both' : 'off'
+      await saveConfig('تعريب Absolut')
+      applyArabicFont()
+      updateChrome()
+      if (tab === 'Play') renderPane()
+      break
+    case 'toggle-modmenu':
+      config.launch.modMenu = !config.launch.modMenu
+      await saveConfig('قائمة Absolut')
       updateChrome()
       break
+    case 'arabic-font': {
+      const value = triggerBtn?.dataset.value
+      if (value && ARABIC_FONTS[value]) {
+        config.launch.arabicFont = value
+        await saveConfig('تعريب Absolut')
+        applyArabicFont()
+        if (tab === 'Play') renderPane()
+      }
+      break
+    }
     case 'stop-process':
       await stopProcess()
       break
@@ -3751,16 +3853,8 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
 
 const AUTO_UPDATE_KEY = 'whiskey.autoUpdate'
 
-/* Absolut fork: وضع الفخامة (smooth mode) — a one-launch deep tune. The
- * toggle state lives only in localStorage; enabling it never writes the
- * launcher config or the engine settings file (see launchProcess). */
-const SMOOTH_PRESET_KEY = 'absolut.smoothPreset'
-let smoothPreset = false
-try {
-  smoothPreset = localStorage.getItem(SMOOTH_PRESET_KEY) === '1'
-} catch {
-  smoothPreset = false
-}
+/* Absolut fork: Smooth mode was removed (no benefit found live); its
+ * one-launch preset plumbing is gone from the frontend and backend. */
 
 function autoUpdateEnabled(): boolean {
   try {
@@ -4373,9 +4467,15 @@ function mountShell(): void {
               <h1 class="page-title" id="topbar-title">الرئيسية</h1>
               <p class="page-meta" id="topbar-meta"></p>
             </div>
-            <button type="button" class="btn smooth-toggle" id="smooth-toggle" data-action="toggle-smooth" aria-pressed="false" title="وضع الفخامة: جودة مقابل سلاسة بضبط عميق لجلسة واحدة — بدون تغيير إعداداتك المحفوظة">
-              ${icons.spark}<span>فخامة</span>
-            </button>
+            <div class="absolut-tools">
+              <span class="absolut-tools-label">أدوات Absolut</span>
+              <button type="button" class="btn smooth-toggle" id="modmenu-toggle" data-action="toggle-modmenu" aria-pressed="false" title="المود منيو (قائمة Absolut بـF7): فعّله من هنا قبل اللعب">
+                ${icons.spark}<span>المود منيو</span>
+              </button>
+              <button type="button" class="btn smooth-toggle" id="tool-arabic" data-action="toggle-arabic-tool" aria-pressed="false" title="تعريب Absolut: تشغيل/إيقاف سريع (التفاصيل: النطاق والخط والحجم بأسفل صفحة اللعب)">
+                ${icons.spark}<span>التعريب</span>
+              </button>
+            </div>
             <button type="button" class="btn primary btn-launch" id="topbar-launch" data-action="topbar-launch" disabled>
               ${icons.play}<span>لعب</span>
             </button>
