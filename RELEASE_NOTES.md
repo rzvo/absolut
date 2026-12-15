@@ -19,9 +19,9 @@ control everywhere.
 SHA-256:
 
 ```
-4c63f03e3878e9a877407ccab54e95daac382890b7dd01428d8c5caad27ebe68  absolut-port-v0.1.0.zip
+27fc9e33f0f1e8f3f8acdf73a4fe00ef2f239eab2c7aaf4e93073b4954e45e76  absolut-port-v0.1.0.zip
 83e1b24b930b4b2a0840f0122634bdc361dba9ebbb75039b3abcc7ccc22a0f53  absolut-win64.zip (auto-update asset)
-77fcb12ed37d8994010ad89cf5c39d5b85e5703c2d9452a26f23cf0f22b97435  Absolut Generate.exe
+4713722f69cf593146577bebcfb915af13e189e16a04df7cf950c274ada8f621  Absolut Generate.exe
 ```
 
 ## Highlights
@@ -38,9 +38,9 @@ SHA-256:
 - **Reflex 2 Frame Warp**: `nvngx_latewarp.dll` (v310.7.0, from THE FINALS
   via Steam) ships in `streamline/`; enable it in F10 → Picture. Off by
   default (experimental) and measured working ("Reflex 2 ready" in F9).
-- **RTX 20/30 frame generation**: the installer mirrors the proven dynamic
-  DLSS-G configuration (`InterpolationCount=auto`, `DynamicMFG=auto`);
-  GTX cards fall back to FSR FG.
+- **RTX 20/30 frame generation**: the installer enables true dynamic MFG
+  (`[XeFG] DynamicMFG=true`) with your chosen multiplier as the ceiling
+  (`InterpolationCount`); GTX cards fall back to FSR FG.
 - **Updates**: the launcher checks for a new release at startup and shows a
   banner; Update downloads `absolut-win64.zip`, verifies its SHA-256, and
   restarts. Your settings and saves are preserved. Stop now also closes
