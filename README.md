@@ -1,102 +1,116 @@
-# Whiskey 0.1.1
+# Absolut Port v0.1.0
 
-**Windows x64 · NVIDIA RTX · Direct3D 12**  
-Created by [@frizzynero on X](https://x.com/frizzynero)  
-Credit goes to Skuza and Vodka for the foundation.
+بورت عربي من Whiskey v0.1.1: لانشر `absolut-launcher.exe` (واجهة Absolut) + محرك `absolut.exe`. توليد الإطارات **منفصل**: نزّل مثبّت **Absolut Frame Generator** (`Absolut Generate.exe` من صفحة الإصدار) وشغّله مرة واحدة بجانب `absolut.exe` — لا قائمة OptiScaler داخل اللعبة.
 
-Whiskey is a Windows compatibility layer for the Xbox Series platform. The Bourbon launcher lets you choose a game folder, install runtimes, prepare shaders, edit controls and manage graphics settings. Whiskey 0.1.1 uses the [VODKA v0.7.0 engine](https://github.com/skuza-oss/vodka/releases/tag/v0.7.0).
+حقوق تعديلات وواجهة وحقن Absolut © 2026 rzvo (Absolut)، خاضعة لـ GPL-3.0-or-later مع الأصل. انظر [NOTICE](NOTICE.md) و[LICENSE](LICENSE).
 
-**Bring your own legally obtained game files.** This independent project includes no game installation, saves, shader cache or proprietary runtime downloads. It has no affiliation with the publisher or platform holder.
+## من إعداد rzvo (Absolut)
 
-**[Download for Windows x64](https://github.com/nerofrizzy/Whiskey/releases/latest/download/whiskey-win64.zip)** · [Releases](https://github.com/nerofrizzy/Whiskey/releases) · [Report an issue](https://github.com/nerofrizzy/Whiskey/issues)
+تعديلات هذه النسخة (ديسمبر 2026):
 
-## Visual hotfix
+- واجهة لانشر عربية كاملة RTL: شريط علوي، نافذة ثابتة 1040×700، خطوط Plex + Ruqaa، خلفية سوداء/بيضاء، زر «لعب»، خيارات توليد إطارات حتى 6x.
+- توليد الإطارات منفصل عن البورت: مثبّت **Absolut Frame Generator** (`Absolut Generate.exe`، تنزيل مستقل من صفحة الإصدار) يُشغَّل مرة واحدة في مجلد المحرك فيحقن الحمولة بجانب `absolut.exe`؛ بعدها اللانشر يزامن اختياراته (المضاعف/المولّد/المحسّن) إلى ملف الإعدادات عند كل Play (`--settings-only` عبر `absolut-silent.exe` إن وُضع بجانب اللانشر). المجلد التقني للحمولة `absolut-fg` (بـ`OptiDllPath`)، واسم ملف الإعدادات التقني `OptiScaler.ini` ثابت كما يشترطه اللودر؛ قائمة OptiScaler داخل اللعبة معطلة عمدًا (`ShortcutKey=-1`) ولا يوجد مفتاح Insert للفريم جين. _(ملاحظة: تطبيق الفريم جين الأصلي المستقل ما زال باسم 9yyv كما هو للبورت القديم.)_
+- محرك معدل: لوحتا F9/F10 بهوية Absolut (أسود صافي، أزرق Absolut ‏`#0091da`، توقيع ABSOLUT، زخارف أركان داخلية؛ الزوايا الخارجية مربعة تقنيًا لأن مسار النسخ خام)، وعداد F9 يعرض مضاعف الحقن (الكبير = الأساسي × المضاعف، الصغير الأزرق = الأساسي)، وتبويبات F10 أفقية بصيغة Gimzzy (pill)، وتسميات Frame Warp بلا تداخل.
+- زر **Restart Game** في أعلى قائمة F10: ضغطتان للتأكيد خلال 3 ثوانٍ (Esc أو أي تنقّل يلغي)، يحدّث إعدادات الفريم جين أولًا ثم يعيد تشغيل المحرك بنفس الوسائط — تغيير المضاعف من F10 يُطبَّق بدون الرجوع للانشر.
+- حدود Frame-rate cap ممتدة حتى 240، وتخطي الانترو اختياري ومطفي افتراضيًا (مفتاح «تخطي مقاطع البداية» بتبويب اللعبة والمسارات)، وعرض VRAM بالحجم الاسمي الثابت (8GB/12GB…) بلا تذبذب.
+- أسماء ملفات البورت Absolut خالصة: `absolut.exe` و`absolut-launcher.exe` (مع ترحيل تلقائي مرة واحدة من أسماء 9yyv.exe ثم whiskey.exe القديمة عند التحديث فوق مجلد قائم).
 
-Version 0.1.1 fixes the flickering black squares on sunlit surfaces. In **PC Setup**, the optional [Spotify Radio v2.0.1](https://github.com/alexguale0508/LARP-SpotifyRadio/releases/tag/v2.0.1) link opens the third-party release page. The add-on requires a separate installation and has not been verified with Whiskey.
+## ما الجديد مقابل الأساسي
 
-## Graphics and performance from v0.1.0
+| البند | Whiskey 0.1.1 الأصلي | Absolut Port v0.1.0 |
+| --- | --- | --- |
+| الواجهة | إنجليزية (Bourbon) | عربية RTL كاملة بهوية Absolut |
+| توليد الإطارات | أصلي بالمحرك (+ MFG-Unlocker منفصل) | منفصل: Absolut Frame Generator (`Absolut Generate.exe` تنزيل مستقل) |
+| التحديثات | فحص وتحديث من GitHub | بانر تحديث عند توفر إصدار أحدث (تنزيل وتثبيت بضغط المستخدم) |
+| قائمة OptiScaler باللعبة | Insert | معطلة عمدًا (`ShortcutKey=-1`, `DisableSplash=true`) |
+| تغيير FG أثناء اللعب | من اللانشر فقط | من F10 + Restart Game بضغطتين |
+| عداد F9 | الأساسي فقط | الأساسي + مضاعف الحقن (كبير ×n وصغير (base)) |
+| تخطي الانترو | يعمل افتراضيًا | مطفي افتراضيًا (يظهر الانترو) مع مفتاح واضح |
+| أسماء الملفات | whiskey.exe / whiskey-launcher.exe | absolut.exe / absolut-launcher.exe (والفريم جين ملف منفصل) |
 
-**34.3 FPS median at native 4K** on an RTX 4080 16 GB and Core i9-12900K, with Series X rendering and hardware ray tracing. Upscaling and frame generation were off.
+## المتطلبات والأجهزة المتوقعة
 
-| Controlled prologue run | Result |
-| --- | ---: |
-| Output and internal target | 3840 × 2160 at 1.0× |
-| Sample | 120 seconds · 4,289 frame intervals |
-| Median of reporting windows | 34.3 FPS |
-| Mean of reporting windows | 34.7 FPS |
-| Frame times at p50 / p95 / p99 | 29.1 / 33.3 / 41.5 ms |
-| Median CPU preparation time | 4.8 ms |
+| الدرجة | الكرت | التجربة المتوقعة |
+| --- | --- | --- |
+| حد أدنى | RTX 2060 ‏6GB (أو ما يعادل DXR) | DLSS Performance بدقة عرض 1080p، بلا فريم جين أو 2x فقط، Series S |
+| موصى به | RTX 4060 ‏8GB (مُتحقق على أجهزتنا) | ‏1080p مع DLSS Quality + فريم جين 2x مستقر |
+| عالٍ | RTX 5070 ‏12GB (مُتحقق من المالك) | هامش VRAM أوسع للمضاعفات الأعلى |
 
-The historical stock v0.5.4 run measured 21.95 FPS. That puts this result **about 56% higher** in the same prologue sequence. The builds differ in rendering fixes and runtime configuration, so this comparison shows progress across the project. It does not isolate the effect of any one change.
+يشترط المحرك: Windows 10/11 ‏64-bit، معالج x86-64-v3، Direct3D 12 مع Shader Model 6.6 وDXR، وMicrosoft Edge WebView2. **الحزمة لا تحتوي أي ملفات لعبة** — وفّر ملفاتك من مصدرك القانوني.
 
-These measurements are from the earlier v0.1.0 renderer with a warm cache. Hardware, scenes and drivers affect results.
+قياسات مُتحقق منها على أجهزتنا فقط (RTX 4060 ‏8GB، ‏720p → ‏1080p، DLSS Quality):
 
-## Start playing
+| الحالة | الأساسي (presents) | الناتج المعروض بـF9 |
+| --- | --- | --- |
+| بلا فريم جين | حسب المشهد | الأساسي فقط (1% low على الأساسي) |
+| 2x | ~60 عند حد 60 | ‏120 (60) |
+| 3x (عالم) | ~22 | ‏65 (22) — مع تحذيرات VRAM عند 7.5GB مستخدم/6.6GB هدف |
+| 6x (عالم) | ~25 | ‏151 (25) |
 
-1. Download **whiskey-win64.zip** and **SHA256SUMS.txt** from the same release. Compare the ZIP's SHA-256 with the matching entry before extraction.
-2. Extract everything into a writable folder outside your game installation. Keep both executables, the shader folder and the support files together.
-3. Open **whiskey-launcher.exe**. Select your game folder in **Settings → Game & Paths**. Check the data and cache locations before playing. Back up an existing profile before switching builds.
-4. Install Direct3D 12 Agility and SDL3 through the runtime manager. Leave free space for the shader and pipeline caches. Initial preparation can take several minutes. If the cache drive fills up, exit and free space before trying again.
-5. Choose a console preset and resolution, then select **Play**. Use **F9** for performance and **F10** for the in-game menu.
+على كرت 8GB نوصي بـ**2x**: المضاعفات الأعلى ترفع ضغط VRAM وقد تسبب هبوطًا مؤقتًا عند فتح/إغلاق الخريطة أو قائمة Start (يعود الأداء خلال ثوانٍ). وبالمضاعفات الأعلى على 8GB أيضًا قد ترى **وميضًا أسود على التفاصيل الصغيرة** (شعارات ومعامل السيارات وحواف أوراق الشجر) مع تحذيرات ‎`eWarnOutOfVRAM`‎ متكررة في سجل الكونسول — قياس مُتحقق منه على RTX 4060 ‏8GB: التحذيرات تختفي والوميض يهدأ مع 2x أو الإطفاء. أرقام RTX 5070 ‏12GB من تجربة المالك ولم تُقَس بهذه الجلسة، فلا أرقام مخترعة هنا.
 
-Use Windows 10 or 11 x64, a CPU with x86-64-v3 support, Microsoft Edge WebView2 and an NVIDIA RTX GPU with a compatible driver. The renderer needs Direct3D 12, Shader Model 6.6, Resource Binding Tier 3, 32-lane waves and DXR for hardware ray tracing.
+## الافتراضيات وكيف توقفها
 
-## Known issues
+| الافتراضية | الوضع الافتراضي | الإيقاف/التغيير |
+| --- | --- | --- |
+| تخطي مقاطع البداية (`-skipToIIS`) | مطفي (الانترو يظهر) | فعّله من «الإعدادات ← اللعبة والمسارات ← تخطي مقاطع البداية» |
+| التحديث التلقائي | فحص عند الإقلاع وبانر عند التوفر | تنزيل وتثبيت بضغط المستخدم (تفضيل التثبيت الصامت اختياري) |
+| قائمة OptiScaler باللعبة (Insert) | معطلة (`ShortcutKey=-1`) | ثابتة بالتصميم؛ استخدم اللانشر أو F10 + Restart |
+| صندوق بداية OptiScaler (Splash) | مخفي (`DisableSplash=true`) | ثابت عند كل Play عبر الحقن |
+| حد الإطارات | تلقائي | اختر من اللانشر (حتى 240) أو من F10 |
+| فريم جين الحقن | من اختيار اللانشر عند Play | «إيقاف» باللانشر، أو عدّل من F10 ثم Restart Game |
 
-- Frame rate can dip during firefights.
-- The first transition into the open world can still hitch. Keep space free for shader preparation.
+## طريقة التشغيل
 
-## Updates
+1. تحقق من بصمة ZIP ‏(SHA-256) المنشورة مع الإصدار (`SHA256SUMS.txt`) قبل فك الضغط.
+2. فك الضغط كاملًا في مجلد واحد قابل للكتابة خارج مجلد اللعبة، وأبقِ الملفات معًا.
+3. افتح `absolut-launcher.exe`، ومن «الإعدادات ← اللعبة والمسارات» اختر مجلد اللعبة (الذي يحتوي `game_scarlett_master.exe`).
+4. من صفحة «ملفات التشغيل» تحقق من اكتمال Direct3D 12 Agility SDK ‏وSDL3 عند الحاجة. أول تحضير للشيدرز قد يستغرق دقائق.
+5. اختر DLSS + جودة (موصى به، لا Native/DLAA على 8GB)، والمضاعف (2x موصى به على 8GB)، ثم اضغط **«لعب»**. لتفعيل توليد الإطارات: نزّل `Absolut Generate.exe` من صفحة الإصدار وشغّله مرة واحدة في مجلد اللانشر/المحرك (يُنتج `absolut-fg` و`dxgi.dll` و`OptiScaler.ini` بجانب `absolut.exe`) — بدونه يعمل البورت بلا فريم جين.
+6. داخل اللعبة: **F9** لوحة الأداء، **F10** قائمة الإعدادات. لتغيير المضاعف أثناء اللعب: غيّره من F10 ثم **Restart Game** مرتين (تأكيد خلال 3 ثوانٍ) — تُعاد اللعبة بنفس الإعدادات مطبقة.
+7. الخريطة: عجلة الماوس للزوم والسحب للتحريك أثناء فتحها.
 
-Whiskey checks [GitHub Releases](https://github.com/nerofrizzy/Whiskey/releases) at startup. Choose **Update & Restart** when prompted or enable **Automatic updates** under **Settings → Game & Paths** to install while idle. The launcher verifies the publisher signature on the versioned manifest and the SHA-256 of the downloaded ZIP. Windows executables are not Authenticode signed. Keep both executables together.
+## التحديث
 
-If reporting a problem, include the scene, camera movement, GPU, driver, settings and whether the shader cache was warm. Remove local paths and personal information from logs.
+اللانشر يفحص آخر إصدار عند كل إقلاع؛ إن توفر أحدث يظهر بانر — اضغط «تحديث» فينزّل حزمة `absolut-win64.zip` ويتحقق من بصمتها (`SHA256SUMS.txt`) ويستبدل ملفات البرنامج ثم يعيد التشغيل (إعداداتك وحفظاتك بأمان). يدويًا أيضًا: نزّل ZIP الإصدار الجديد، تحقق من بصمته، فكّه في مجلد جديد، وافتحه — إعداداتك المحفوظة (بملف `launcher-config.json` بنفس معرف التطبيق) تبقى كما هي.
 
-## Downloads and development
+## البناء من السورس
 
-- **whiskey-win64.zip** contains the launcher, engine and replacement shaders.
-- **whiskey-source.zip** contains the corresponding buildable source and dependency locks.
+يُبنى كل مكوّن على حدة:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\whiskey-win64.zip
+# الصامت (من مجلد أداة Absolut): نفس أمر البناء المعتاد مع الأيقونة
+python -m PyInstaller --onefile --windowed --icon=icon.ico --collect-all webview --add-data "payload;payload" --add-data "LOGO_PATH.png;." --add-data "runtimes;runtimes" --name "Absolut Generate" absolut.py
+
+# واجهة اللانشر (من مجلد launcher)
+pnpm.cmd build
+
+# اللانشر (من launcher/src-tauri)
+cargo build --release
+
+# المحرك (من جذر السورس)
+cargo build --release -p larp
 ```
 
-## Build from source
+النواتج: `absolut-launcher.exe` و`absolut.exe` (حزمة البورت) و`Absolut Generate.exe` (مثبت الفريم جين المنفصل). سكربت `scripts/build-release.ps1` محدّث للأسماء الجديدة وينتج حزمة `absolut-win64` upstream-style للتحديث الذاتي؛ حزمة التوزيع هذه مُجمّعة نظيفة (بلا آثار حقن).
 
-Use a short checkout path. Install Rust via rustup, Visual Studio Build Tools with the C++ x64 workload, a Windows SDK with x64 DXC, Git, Node.js, pnpm and WebView2. See `rust-toolchain.toml` for the pinned Rust toolchain. The reference build used DXC from Windows SDK 10.0.26100.0. Set the DXC environment variable to select that compiler explicitly.
+## الأساس الأصلي والاعتمادات
 
-The packaging script uses a clean Git commit for the build ID. If starting from an extracted ZIP, initialize a repository first.
+هذه الحزمة مشتقة من Whiskey v0.1.1 — الاعتمادات التالية مرجعية للمشروع الأصلي وليست تعليمات تنزيل لهذه الحزمة:
 
-```powershell
-git init -b main
-git add --all
-git -c user.name=Builder -c user.email=builder@localhost commit -m "Import Whiskey 0.1.1"
-```
+> Created by [@frizzynero on X](https://x.com/frizzynero)
+> Credit goes to Skuza and Vodka for the foundation.
 
-From a clean checkout run the following command.
+- مشروع Whiskey الأصلي: https://github.com/nerofrizzy/Whiskey
+- محرك VODKA المستخدم كأساس: https://github.com/skuza-oss/vodka/releases/tag/v0.7.0
+- طبقة الفريم جين مبنية على OptiScaler (GPL-3.0، انظر `licenses/OptiScaler-LICENSE.txt`) — انظر [NOTICE](NOTICE.md).
+- قائمة المساهمين الأصليين الكاملة (Darner وVI-Ultrawide وGIMZZY وغيرهم) موثقة في `docs/UPSTREAM-README-whiskey-0.1.1.md` بمجلد نشر السورس، ونصوص تراخيصهم بمجلد `licenses`.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
-```
+Whiskey وتعديلات Absolut جميعهما بترخيص **GPL-3.0-or-later** (راجع [LICENSE](LICENSE) — نصه الكامل بلا أي تعديل).
 
-Find the Windows package in `dist`. Builds use a fresh identifier each time. Official updates use the pinned public key in the launcher and the nerofrizzy/Whiskey repository. The publisher signs the ZIP digests using scripts/sign-release.ps1. Forks must use their own repository, key pair and signing manifest.
+## التواصل والدعم
 
-## Project history
+- Discord: **9yyv**
+- Instagram: **zlsm**
 
-The native UHD lighting dispatch correction and the stable renderer carry over from the playtest build. Historical version labels in third-party notices and research records refer to the projects or experiments that used them.
-
-## License and credits
-
-Whiskey is licensed under **GPL-3.0-or-later**. Third-party source retains its upstream notices. Publish each binary release alongside equivalent access to the complete corresponding source for that exact build at no additional charge, including its build scripts, shader sources, and launcher sources when applicable. See [LICENSE](LICENSE) and [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
-
-- **VIctory**, by Marvisak and contributors, provides the original Xbox Series compatibility layer. [VIctory](https://github.com/Marvisak/VIctory).
-- **XCL**, by ivall and contributors, served as a reference for title behavior. The resulting fixes were written in VIctory's code. [XCL](https://github.com/ivall/xcl).
-- **Darner**, by TrustNo1 and contributors, provided mouse and keyboard bindings, 1:1 mouse look, map and menu hooks, and post-processing shader/hook strips (`depth_of_field`, `vignette`, `aim_vignette`, `dark_edges`, originally by way of VIda and ZiZc3's VI-Patch) ported from `v2026.12.04.01`. Darner also provided the benchmark baseline. [Darner](https://git.gtahub.st/TrustNo1/Darner).
-- **larp (CNF build)** and its contributors provided the source base for VODKA. [CNF-larp-GTA-6](https://github.com/roystonfernz21/CNF-larp-GTA-6).
-- **Community Enhanced larp** (`gamingwithhomie/larp`) and its contributors provided several ported correctness, stability, performance, and screen-effect toggles (save recovery, indirect-record validation, BC7 dictionary decoding, GPU buffer sync/readback, `Wait32BitValueX` mask, Chapter 1 hang fix, upload deduplication, VRAM/RT/query optimizations, and PR #591 screen-effect wiring). [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp).
-- **VI-Ultrawide**, by outcome, provides ultrawide and any-resolution support with a scaled HUD (v0.1.9, built in as `crates/larp-ultrawide`). [outcome/VI-Ultrawide](https://github.com/outcome/VI-Ultrawide).
-- **Universal MFG-Unlocker** (`dashdogy/MFG-Unlocker`), downloaded on demand with pinned SHA-256 verification by the launcher and `scripts/get-runtimes.ps1`, unlocks native Streamline DLSS Frame Generation on RTX 20/30/40 GPUs. [dashdogy/MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker).
-- **OceanDrive**, by SpaYco and contributors (GPL-3.0), provided async depth-tested geometry / depth-only / shadow / quad-mask PSO compilation, slow PSO stall diagnostics, Series S native TAAU upscaler fallback, and automatic NVIDIA shader-heap profile setup. [OceanDrive](https://oceanport.site/SpaYco/OceanDrive).
-- **Upstream `larpcity/larp`** contributors (GPL-3.0-or-later) provided dozens of ported CPU/GPU/DXR/shader/correctness improvements integrated across `v0.3.0`–`v0.4.0` (including `#930`, `#1017`, `#1092`, `#1127`, `#1140`, `#1400`, `#1403`, `#1418`, `#1432`, `#1436`, `#1437`, `#1444`, `#1447`, `#1459`, `#1465`, `#1477`, `#1526`, `#1549`, `#1585`, `#1640`, `#1679`, `#1684`, `#1700`, `#1712`, `#1713`, `#1716`, `#1717`, `#1719`, `#1735`, `#1755`, `#1769`, `#1774`, `#1818`, `#1820`, `#1837`, `#1860`, `#1864`, `#1874`, `#1965`, `#2458`, `#3096`, `#3121`, `#3145`, `#3251`, `#3531`). [larpcity/larp](https://github.com/larpcity/larp).
-- **GIMZZY** (`GimzzyLarpSrcV3.0.0`, GPL-3.0-or-later) provided the audio crackling fix suite (MMCSS `"Pro Audio"` + `THREAD_PRIORITY_TIME_CRITICAL`, x86_64 MXCSR FTZ+DAZ denormal flushing, 60 ms XMA decoded-ahead lead buffer, pooled XMA/Opus buffers, non-blocking refill, 50 ms dry-hold), RAM/VRAM leak & settle-hitch cures (`drivercache` NVIDIA DXCache working-set trimmer, `sweepfree`, `cardwait`, placed-view shape ring & descriptor normalization), GPU overlap/RT improvements (`sendprep`, `placeline`, `cullfirst`, `LARP_RT_FAST_TRACE`), and `larp-shader` passes (`meshexact`, `interphigh`, `f16native`).
-- **DropItLikeItsHot** (`RicerBoy/DropItLikeItsHot`, GPL-3.0-or-later), **MiniXS** (`Androtim/MiniXS`, GPL-3.0-or-later), and **Boxon** (`CaullenOmdahl/Boxon`, GPL-3.0-or-later) provided `LARP_FILLED_LEVELS` (`#764`), the `descriptor::remake` / `with_host_or_pending` fixes (`#469`/`#471`), 64-way address-striped `watch.rs` + 4 KiB dirty tracking + 2 MiB `cold_skip` + hybrid `frame.rs` spin-sleep + dynamic MMCSS `"Games"` worker boost (`MiniXS #482`).
+للدعم أرفق: نوع الانتقال (دخول عالم/خريطة/Start)، إعدادات FG، الكرت والذاكرة، وهل كاش الشيدرز دافئ — مع إزالة المسارات الشخصية من السجلات قبل النشر.
