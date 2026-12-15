@@ -20,8 +20,8 @@ as-is.
 SHA-256:
 
 ```
-3fd61f3c373b1daec00107aa2905726bf5d052a30674ab18142c9361418fe0d2  absolut-port-v1.0.0.zip
-96726b4215ea6050552830e11edbc63b4b9d146a6312a1f86c24253cf551d3f5  absolut-win64.zip (auto-update asset)
+0ad3d5734ce445ecc2562a192d25dc2c0c18c1368d478f0227fd234cf2c350c7  absolut-port-v1.0.0.zip
+1d3b697d1ac6306be2d369f7174ec283e4b9fbb19ccea476f63515c3ad7195d9  absolut-win64.zip (auto-update asset)
 ```
 
 ## What's fixed in 1.0.0

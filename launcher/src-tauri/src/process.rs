@@ -494,11 +494,19 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind, preset: Option<&Smo
         child.env("LARP_RT", "off");
         if !preset.upscaler.is_empty() {
             child.env("LARP_UPSCALER", &preset.upscaler);
+            child.env("LARP_FRAME_GENERATOR", &preset.upscaler);
         }
         if !preset.scale.is_empty() {
             child.env("LARP_UPSCALER_SCALE", &preset.scale);
         }
+        // Absolut: mirror the preset into the engine's own settings state so
+        // F10 shows what is actually running (FG 2x here, not the saved 6x).
+        // Env-fixed options are never written back to settings.ini (F10 saves
+        // only the changed key), so the saved profile stays untouched.
         child
+            .env("LARP_FRAME_GENERATION", &preset.fg)
+            .env("LARP_REFLEX", "on")
+            .env("LARP_RR", "off")
             .env("LARP_SHARPENING", "0.3")
             .env("LARP_MIP_BIAS", "0.5")
             .env("LARP_DSTORAGE_CACHE_GB", "16")
