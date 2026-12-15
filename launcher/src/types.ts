@@ -37,7 +37,6 @@ export interface LaunchOptions {
   lazyPipelines: boolean
   perfOverlay: boolean
   ultrawide: boolean
-  modMenu: boolean
   allowTearing: boolean
   vsync: boolean
   asyncCompute: boolean

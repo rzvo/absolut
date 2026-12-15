@@ -34,13 +34,6 @@ use crate::vehicle::{AutoCenterMode, Seat};
 /// The settings menu (F10) takes the input: the mouse rests and the cursor
 /// is left free. Set by the poll (`menu_input`).
 pub(super) static MENU_OPEN: AtomicBool = AtomicBool::new(false);
-/// Absolut fork: the F7 quick menu is registered only when the launcher
-/// opted in before launch (`LARP_ABSOLUT_MENU=1`); otherwise F7 is inert.
-static ABSOLUT_MENU_ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-
-fn absolut_menu_on() -> bool {
-    *ABSOLUT_MENU_ON.get_or_init(|| std::env::var("LARP_ABSOLUT_MENU").is_ok_and(|v| v == "1"))
-}
 /// `F5` toggles Force On-Foot Mode live (disables vehicle/aircraft overrides).
 static FORCE_ON_FOOT_MODE: AtomicBool = AtomicBool::new(false);
 /// `F6` toggles manual cursor unlock so the player can free the mouse anytime.
@@ -3282,11 +3275,6 @@ pub(crate) fn window_message(
     // The title's menus and map: the cursor shows and is theirs.
     let ui = crate::mouselook::ui_mode();
     if ui != UiMode::None {
-        // Absolut fork: F7 again closes the quick menu it opened.
-        if message == wm::WM_KEYDOWN && wparam == 0x76 /* VK_F7 */ && absolut_menu_on() {
-            crate::settings::close_absolut();
-            return Some(0);
-        }
         match message {
             wm::WM_SETCURSOR if (lparam & 0xFFFF) as u32 == wm::HTCLIENT => {
                 // SAFETY: plain Win32 calls on the window's thread; a system cursor.
@@ -3318,10 +3306,6 @@ pub(crate) fn window_message(
                             unsafe { wm::SetCursor(wm::LoadCursorW(std::ptr::null_mut(), wm::IDC_ARROW)) };
                         }
                         tracing::info!(unlocked, "mouse and keyboard: cursor lock toggled (F6)");
-                    }
-                    0x76 /* VK_F7 */ if absolut_menu_on() => {
-                        crate::settings::open_absolut();
-                        tracing::info!("mouse and keyboard: Absolut quick menu toggled (F7)");
                     }
                     0x77 /* VK_F8 */ if crate::vehicle::auto_center_hook_active() => {
                         let next = crate::vehicle::cycle_auto_center();

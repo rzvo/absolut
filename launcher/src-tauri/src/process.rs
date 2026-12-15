@@ -270,7 +270,6 @@ const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_DS_LIGHTBAR",
     "LARP_MIP_BIAS",
     "LARP_DSTORAGE_CACHE_GB",
-    "LARP_ABSOLUT_MENU",
 ];
 
 /// A `LARP_*` variable (its name in upper case) the launcher owns: cleared before each launch
@@ -443,9 +442,6 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
             if launch.perf_overlay { "1" } else { "0" },
         )
         .env("LARP_ULTRAWIDE", if launch.ultrawide { "1" } else { "0" });
-    if launch.mod_menu {
-        child.env("LARP_ABSOLUT_MENU", "1");
-    }
     if !launch.allow_tearing {
         child.env("LARP_NO_TEARING", "1");
     }
@@ -584,8 +580,12 @@ impl Output {
 /// Absolut fork: first-run auto-inject of the Absolut frame-generation payload
 /// beside the engine exe. Runs the bundled silent installer (absolut-silent.exe
 /// next to this launcher) once; the installer writes a `.absolut-injected`
-/// marker so later launches skip it (the previous `.9yyv-injected` marker
-/// counts only once the payload folder carries the Absolut name). Any
+/// marker so later launches skip it. Either injection marker (ours or
+/// 9yyv's — the 9yyv GUI installer writes none) or a structurally complete
+/// payload (`dxgi.dll` + `OptiScaler.ini` + a payload folder) counts as
+/// already injected for the settings-only fast path; the silent installer
+/// re-verifies the structure itself and falls back to a full install when
+/// it is incomplete, so this is a hint, never a correctness gate. Any
 /// failure is only noted in the log — gameplay must never be blocked by
 /// the auto-inject step.
 fn ensure_absolut_injected(config: &config::Config, root: &Path, output: &mut Output) {
@@ -594,9 +594,12 @@ fn ensure_absolut_injected(config: &config::Config, root: &Path, output: &mut Ou
     let legacy_marker = root.join(".stella-injected");
     let legacy_marker2 = root.join(".9yyv-injected");
     let settings_only = dxgi.is_file()
+        && root.join("OptiScaler.ini").is_file()
         && (marker.is_file()
-            || ((legacy_marker.is_file() || legacy_marker2.is_file())
-                && root.join("absolut-fg").is_dir()));
+            || legacy_marker.is_file()
+            || legacy_marker2.is_file()
+            || root.join("absolut-fg").is_dir()
+            || root.join("OptiScaler").is_dir());
     let exe_dir = std::env::current_exe()
         .ok()
         .and_then(|exe| exe.parent().map(Path::to_path_buf));

@@ -20,8 +20,8 @@ as-is.
 SHA-256:
 
 ```
-bead1e09ce895a495099612dccd7498006f3d5b7e7b269c09a81b9bc022544c2  absolut-port-v1.0.0.zip
-6a92b0b34002eb5b7e687d368f1a0b52ac603a746c1e052956bde5b006f647ff  absolut-win64.zip (auto-update asset)
+a8d6af2df2684e8a0e9c18500ea14500e198ddd5ce54a243e56ce18dc7143d47  absolut-port-v1.0.0.zip
+ae11f5a4e40ac04f99d767c148180dff3195229dcf23d67753f4a4bbe809b2a0  absolut-win64.zip (auto-update asset)
 ```
 
 ## What's fixed in 1.0.0
@@ -54,10 +54,6 @@ bead1e09ce895a495099612dccd7498006f3d5b7e7b269c09a81b9bc022544c2  absolut-port-v
   the card is merely over its (non-streamed) target while the streamed pool
   itself has room and nothing was refused — needless mip swaps that showed
   as flicker on some cloth/pole/roof materials.
-- **Absolut Menu (F7)**: our own quick menu, toggled from the launcher
-  before you play (أدوات Absolut cluster: المود منيو / التعريب). It opens
-  with F7 in our black/blue identity, separate from F10 settings, and is
-  completely inert when the launcher toggle is off.
 - **Mods & arabization install location**: loaders (Oden, arabization) must be
   installed into the Absolut port folder beside `absolut.exe` — native mods go
   in `mods\` there, and the Oden/arabization installers should get the Absolut

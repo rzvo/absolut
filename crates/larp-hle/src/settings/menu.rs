@@ -52,133 +52,7 @@ const EFFECT_ROWS: usize = 2;
 
 const PAGES: [Page; 2] = [Page::Picture, Page::Untested];
 const CONTROLS_PAGE: usize = 2;
-/// Absolut fork: the F7 quick menu's page (synthetic, like Controls):
-/// a curated subset of existing options, opened with F7 when the
-/// launcher enabled it (`LARP_ABSOLUT_MENU=1`). Not a `Page` of the
-/// title's: its rows are chosen by key in [`on_page`].
-const ABSOLUT_PAGE: usize = 3;
-const PAGE_COUNT: usize = 4;
-
-/// Absolut fork: the quick-menu rows, by settings key, in display order.
-const ABSOLUT_KEYS: [&str; 8] = [
-    "frame_rate",
-    "upscaler",
-    "upscaler_mode",
-    "frame_generation",
-    "frame_generator",
-    "reflex",
-    "frame_warp",
-    "ray_reconstruction",
-];
-
-/// Absolut fork: the quick menu's categories (Oden-like shape), each a
-/// subset of existing options by key. Only real options are listed.
-const ABSOLUT_CATS: [(&str, &[&str]); 6] = [
-    (
-        "Performance",
-        &[
-            "frame_rate",
-            "upscaler",
-            "upscaler_mode",
-            "frame_generation",
-            "frame_generator",
-            "reflex",
-            "frame_warp",
-            "ray_reconstruction",
-        ],
-    ),
-    ("Player", &["first_person", "first_person_fov", "aim_vignette"]),
-    (
-        "World",
-        &["crowd_density", "traffic_density", "texture_detail", "draw_scale"],
-    ),
-    (
-        "Camera",
-        &[
-            "frame_warp_ahead",
-            "frame_warp_reach",
-            "motion_blur",
-            "motion_blur_limit",
-            "motion_blur_scale",
-            "depth_of_field",
-            "vignette",
-        ],
-    ),
-    (
-        "Picture",
-        &[
-            "upscaler_sharpening",
-            "upscaler_sharpener",
-            "taa",
-            "gamma",
-            "hdr",
-            "dark_edges",
-            "heat_haze",
-        ],
-    ),
-    ("Display", &["display_mode", "sync_interval"]),
-];
-
-fn absolut_rows(s: &State, cat: usize) -> Vec<usize> {
-    ABSOLUT_CATS
-        .get(cat)
-        .map(|(_, keys)| {
-            keys.iter()
-                .filter_map(|key| s.opts.iter().position(|o| o.def.key == *key))
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-fn absolut_cycle(s: &mut State, rows: &[usize], at: usize, dir: i32) {
-    let Some(&o) = rows.get(at) else {
-        return;
-    };
-    let n = s.opts[o].def.choices.len();
-    if n == 0 {
-        return;
-    }
-    let cur = index(s.opts[o].wanted) as i32;
-    let next = (cur + dir).rem_euclid((n + 1) as i32) as usize;
-    change(s, o, pick(next));
-}
-
-/// Absolut fork: input while the quick menu is open (edge presses only;
-/// `s.menu.held` was already updated by the caller).
-fn absolut_input(s: &mut State, pressed: u32) {
-    match s.menu.absolut_cat {
-        None => {
-            let last = ABSOLUT_CATS.len() - 1;
-            if pressed & UP != 0 {
-                s.menu.absolut_cat_cursor = s.menu.absolut_cat_cursor.saturating_sub(1);
-            }
-            if pressed & DOWN != 0 {
-                s.menu.absolut_cat_cursor = (s.menu.absolut_cat_cursor + 1).min(last);
-            }
-            if pressed & CONFIRM != 0 {
-                s.menu.absolut_cat = Some(s.menu.absolut_cat_cursor.min(last));
-                s.menu.cursor[ABSOLUT_PAGE] = 0;
-            } else if pressed & BACK != 0 {
-                close(s);
-            }
-        }
-        Some(cat) => {
-            let rows = absolut_rows(s, cat);
-            let cur = s.menu.cursor[ABSOLUT_PAGE].min(rows.len().saturating_sub(1));
-            if pressed & BACK != 0 {
-                s.menu.absolut_cat = None;
-            } else if pressed & UP != 0 {
-                s.menu.cursor[ABSOLUT_PAGE] = cur.saturating_sub(1);
-            } else if pressed & DOWN != 0 {
-                s.menu.cursor[ABSOLUT_PAGE] = (cur + 1).min(rows.len().saturating_sub(1));
-            } else if pressed & (CONFIRM | RIGHT) != 0 {
-                absolut_cycle(s, &rows, cur, 1);
-            } else if pressed & LEFT != 0 {
-                absolut_cycle(s, &rows, cur, -1);
-            }
-        }
-    }
-}
+const PAGE_COUNT: usize = 3;
 
 const AIM_SENS_STEPS: &[f32] = &[
     0.0004, 0.0006, 0.0008, 0.0010, 0.0012, 0.0015, 0.0018, 0.0022, 0.0026, 0.0030, 0.0040, 0.0050,
@@ -277,20 +151,11 @@ pub(super) struct Menu {
     tabs_cursor: usize,
     /// The left mouse button was held at the last poll (tab click edge).
     tab_mouse_held: bool,
-    /// Absolut fork: quick-menu view: `None` = categories, `Some(i)` = items of category i.
-    absolut_cat: Option<usize>,
-    absolut_cat_cursor: usize,
 }
 
 /// The options of settings page `page`, by index into the state's: not one given
 /// at the launch alone.
 fn on_page(s: &State, page: usize) -> Vec<usize> {
-    if page == ABSOLUT_PAGE {
-        return ABSOLUT_KEYS
-            .iter()
-            .filter_map(|key| s.opts.iter().position(|o| o.def.key == *key))
-            .collect();
-    }
     (0..s.opts.len())
         .filter(|&i| {
             s.opts[i].def.page == PAGES[page]
@@ -426,13 +291,6 @@ pub fn input_with_keys(held: u32, anything: bool, raw_vks: &[u8]) -> bool {
 
     let pressed = held & !s.menu.held;
     s.menu.held = held;
-    if s.menu.open && s.menu.page == ABSOLUT_PAGE {
-        absolut_input(s, pressed);
-        if s.menu.open {
-            show(s);
-        }
-        return true;
-    }
     if pressed & FIRST_PERSON != 0
         && let Some(o) = s
             .opts
@@ -1136,9 +994,9 @@ fn title_bar(s: &State) -> Row {
     )
 }
 
-const TAB_NAMES: [&str; PAGE_COUNT] = ["Picture", "Untested", "Controls", "Absolut"];
+const TAB_NAMES: [&str; PAGE_COUNT] = ["Picture", "Untested", "Controls"];
 /// The tabs' columns: a left-aligned group with wide spacing.
-const TAB_COLS: [u16; PAGE_COUNT] = [4, 20, 36, 54];
+const TAB_COLS: [u16; PAGE_COUNT] = [4, 20, 36];
 
 /// Absolut fork: the page tabs as one horizontal pill row under the
 /// title (GimzzyLarp shape): the active page is a filled blue pill
@@ -1437,142 +1295,12 @@ fn show_controls(s: &State) {
     });
 }
 
-/// Absolut fork: open the menu on the Absolut quick page (F7, from the
-/// launcher's opt-in). Same input/apply machinery as F10's pages.
-pub fn open_absolut() {
-    let mut guard = state();
-    let Some(s) = guard.as_mut() else {
-        return;
-    };
-    s.menu.open = true;
-    s.menu.page = ABSOLUT_PAGE;
-    s.menu.tabs_focus = false;
-    s.menu.restart_cursor = false;
-    s.menu.restart_armed = None;
-    s.menu.absolut_cat = None;
-    s.menu.absolut_cat_cursor = 0;
-    s.menu.cursor[ABSOLUT_PAGE] = 0;
-    show(s);
-}
-
-/// Absolut fork: close the quick menu if it is the one showing (F7 while open).
-pub fn close_absolut() {
-    let mut guard = state();
-    let Some(s) = guard.as_mut() else {
-        return;
-    };
-    if s.menu.open && s.menu.page == ABSOLUT_PAGE {
-        close(s);
-    }
-}
-
-/// Absolut fork: the F7 quick panel — a narrow left-corner panel in our
-/// black/blue identity (like the F9 corner panel's place), listing the
-/// curated rows of [`ABSOLUT_KEYS`]. Input/apply reuse the F10 machinery.
-fn show_absolut(s: &mut State) {
-    const COLS: u16 = 46;
-    let mut rows = Vec::new();
-    rows.push(row(
-        Band::Title {
-            restart_focused: false,
-            restart_armed: false,
-        },
-        vec![
-            span(1, "ABSOLUT", Tone::Heading),
-            span(9, format!("v{}", env!("CARGO_PKG_VERSION")), Tone::Dim),
-            span(COLS - 9, "F7", Tone::Dim),
-        ],
-    ));
-    match s.menu.absolut_cat {
-        None => {
-            rows.push(row(
-                Band::Plain,
-                vec![span(1, "Categories - Esc closes.", Tone::Dim)],
-            ));
-            rows.push(rule());
-            for (i, (name, _)) in ABSOLUT_CATS.iter().enumerate() {
-                let selected = i == s.menu.absolut_cat_cursor;
-                let tone = if selected { Tone::Heading } else { Tone::Text };
-                let mark = if selected { ">" } else { " " };
-                rows.push(row(
-                    if selected {
-                        Band::Selected
-                    } else {
-                        Band::Plain
-                    },
-                    vec![span(1, format!("{mark} {name}"), tone)],
-                ));
-            }
-            rows.push(rule());
-            rows.push(row(
-                Band::Plain,
-                vec![span(1, "Up/Dn move  Enter open  Esc close  F7 hide", Tone::Dim)],
-            ));
-        }
-        Some(cat) => {
-            let list = absolut_rows(s, cat);
-            let at = s.menu.cursor[ABSOLUT_PAGE].min(list.len().saturating_sub(1));
-            let top = s.menu.top[ABSOLUT_PAGE];
-            rows.push(row(
-                Band::Plain,
-                vec![span(1, ABSOLUT_CATS[cat].0, Tone::Heading)],
-            ));
-            rows.push(rule());
-            for slot in 0..VISIBLE {
-                let Some(&o) = list.get(top + slot) else {
-                    rows.push(row(Band::Plain, Vec::new()));
-                    continue;
-                };
-                let opt = &s.opts[o];
-                let selected = !s.menu.restart_cursor && top + slot == at;
-                let label_tone = if selected { Tone::Heading } else { Tone::Text };
-                let mut spans = vec![span(1, opt.def.label, label_tone)];
-                match &opt.env {
-                    Some((text, _)) => {
-                        spans.push(span(28, text.clone(), Tone::Fixed));
-                    }
-                    None => {
-                        spans.push(span(28, opt.text(opt.wanted), Tone::Value));
-                    }
-                }
-                rows.push(row(
-                    if selected {
-                        Band::Selected
-                    } else {
-                        Band::Plain
-                    },
-                    spans,
-                ));
-            }
-            rows.push(rule());
-            let selected = list.get(at).map(|&o| &s.opts[o]);
-            let mut about = selected.map_or_else(Vec::new, |o| wrap(o.def.about, (COLS - 2) as usize));
-            about.resize(ABOUT_ROWS, String::new());
-            for line in about.into_iter().take(ABOUT_ROWS) {
-                rows.push(row(Band::Plain, vec![span(1, line, Tone::Text)]));
-            }
-            rows.push(row(
-                Band::Plain,
-                vec![span(1, "Up/Dn move  Enter/L/R change  Esc back  F7 hide", Tone::Dim)],
-            ));
-        }
-    }
-    overlay::show_in_corner(Panel {
-        columns: COLS,
-        rows,
-    });
-}
-
 /// The panel for the menu as it stands, shown from the next present.
 fn show(s: &mut State) {
     let page = s.menu.page;
     let mut previous = s.menu.slider.take();
     if page == CONTROLS_PAGE {
         show_controls(s);
-        return;
-    }
-    if page == ABSOLUT_PAGE {
-        show_absolut(s);
         return;
     }
     let list = on_page(s, page);

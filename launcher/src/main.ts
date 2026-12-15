@@ -830,16 +830,6 @@ function updateChrome(): void {
     quickLaunch.title = !isRunning && !ready ? 'أنهِ الإعداد بالصفحة الرئيسية أولًا' : ''
   }
 
-  const modBtn = el<HTMLButtonElement>('modmenu-toggle')
-  if (modBtn) {
-    modBtn.setAttribute('aria-pressed', String(config.launch.modMenu))
-    modBtn.classList.toggle('on', config.launch.modMenu)
-    modBtn.disabled = !!process?.active || stopping || starting
-    modBtn.title = config.launch.modMenu
-      ? 'قائمة Absolut مفعّلة: تُفتح داخل اللعبة بـF7 (اضغط للإلغاء قبل اللعب)'
-      : 'قائمة Absolut (F7): فعّلها من هنا قبل اللعب وتُفتح داخل اللعبة بـF7'
-  }
-
   updateHeroButtons()
   updateShaderDrawer()
   updateSyncPill()
@@ -3544,11 +3534,6 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       if (process?.active) await stopProcess()
       else await launchProcess('play')
       break
-    case 'toggle-modmenu':
-      config.launch.modMenu = !config.launch.modMenu
-      await saveConfig('قائمة Absolut')
-      updateChrome()
-      break
     case 'stop-process':
       await stopProcess()
       break
@@ -4355,13 +4340,6 @@ function mountShell(): void {
             <div>
               <h1 class="page-title" id="topbar-title">الرئيسية</h1>
               <p class="page-meta" id="topbar-meta"></p>
-            </div>
-            <div class="absolut-tools">
-              <span class="absolut-tools-label">أدوات Absolut</span>
-              <span class="tool-item">
-                <button type="button" class="tool-switch" id="modmenu-toggle" data-action="toggle-modmenu" aria-pressed="false" title="المود منيو (قائمة Absolut بـF7): فعّله من هنا قبل اللعب"><span class="tool-knob"></span></button>
-                <span>المود منيو</span>
-              </span>
             </div>
             <button type="button" class="btn primary btn-launch" id="topbar-launch" data-action="topbar-launch" disabled>
               ${icons.play}<span>لعب</span>

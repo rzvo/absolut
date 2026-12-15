@@ -71,9 +71,6 @@ pub struct LaunchOptions {
     pub lazy_pipelines: bool,
     pub perf_overlay: bool,
     pub ultrawide: bool,
-    /// Absolut fork: the F7 quick menu (تعريب Absolut's companion) opt-in,
-    /// passed to the engine as `LARP_ABSOLUT_MENU=1` for that launch.
-    pub mod_menu: bool,
     pub allow_tearing: bool,
     pub vsync: bool,
     pub async_compute: bool,
@@ -106,7 +103,6 @@ impl Default for LaunchOptions {
             lazy_pipelines: false,
             perf_overlay: false,
             ultrawide: false,
-            mod_menu: false,
             allow_tearing: true,
             vsync: false,
             async_compute: true,
