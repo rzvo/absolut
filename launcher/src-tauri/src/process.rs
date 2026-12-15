@@ -693,11 +693,26 @@ impl Runner {
         // same-name engine instances so Stop always stops the game.
         // No match is fine (taskkill exits nonzero), hence ignored.
         for name in [ENGINE_EXE, ENGINE_EXE_PREV, ENGINE_EXE_PREV2, ENGINE_EXE_LEGACY] {
-            let _ = Command::new("taskkill")
-                .args(["/F", "/IM", name])
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status();
+            // CREATE_NO_WINDOW: the launcher is a GUI app, so each
+            // taskkill would otherwise flash a console window.
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                let _ = Command::new("taskkill")
+                    .args(["/F", "/IM", name])
+                    .creation_flags(0x0800_0000)
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status();
+            }
+            #[cfg(not(windows))]
+            {
+                let _ = Command::new("taskkill")
+                    .args(["/F", "/IM", name])
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status();
+            }
         }
         Ok(())
     }
